@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('[data-menu]');const n=document.querySelector('#mainNav');if(m&&n)m.addEventListener('click',()=>n.classList.toggle('open'))});

@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exercícios — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/exercises.js"></script><script src="../js/aluno.js"></script><script>
+const user=Auth.requireRole('aluno');
+const db=Store.get();
+let currentSubject='Todos';
+const subjects=['Todos',...db.subjects.map(s=>s.id)];
+function progressOverview(){const p=Progress.get();const total=db.exercises.length;const done=Object.values(p).filter(x=>x?.done).length;const correct=Object.values(p).filter(x=>x?.correct).length;return `<section class="panel">
+  <div class="panel-head"><h2>Seu desempenho</h2><span class="chip">${done}/${total}</span></div>
+  <div class="metrics">
+    <div class="metric"><strong>${total}</strong><small>Total de exercícios</small></div>
+    <div class="metric"><strong>${done}</strong><small>Respondidos</small></div>
+    <div class="metric"><strong>${correct}</strong><small>Corretos</small></div>
+  </div>
+  <div style="margin-top:18px"><div class="panel-head" style="margin-bottom:8px"><span style="font-size:12px;font-weight:800">Progresso geral</span><b>${Math.round(done/total*100)}%</b></div><div class="progress-bar" role="progressbar" aria-valuenow="${Math.round(done/total*100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(done/total*100)}%"></span></div></div>
+</section>`}
+function render(){
+  let exercises=db.exercises;
+  if(currentSubject!=='Todos')exercises=exercises.filter(e=>e.subjectId===currentSubject);
+  const selector=`<div class="toolbar">
+    <select class="field" style="max-width:260px" onchange="currentSubject=this.value;render()" aria-label="Filtrar por disciplina">
+      ${subjects.map(sid=>`<option value="${sid}" ${sid===currentSubject?'selected':''}>${sid==='Todos'?'Todas as disciplinas':esc(subj(db,sid).name)}</option>`).join('')}
+    </select>
+  </div>`;
+  const list=exercises.map((e,i)=>{const p=Progress.get()[e.id]||{};const qnum=db.exercises.findIndex(x=>x.id===e.id)+1;return `<div class="question" id="q-${e.id}">
+    <div class="tag-row" style="margin-bottom:10px">
+      <span class="chip">${esc(subj(db,e.subjectId).name)}</span>
+      ${p.done?`<span class="chip ${p.correct?'':'orange'}">${p.correct?'Correto ✓':'Tentado'}</span>`:''}
+    </div>
+    <h3>${qnum}. ${esc(e.question)}</h3>
+    <div class="options" role="radiogroup" aria-label="Alternativas da pergunta ${qnum}">
+      ${e.options.map((o,j)=>`<label class="option" ${p.done?'style="opacity:.75;pointer-events:none"':''}><input type="radio" name="q${e.id}" value="${j}" ${p.done?'disabled':''}> <span>${String.fromCharCode(65+j)}. ${esc(o)}</span></label>`).join('')}
+    </div>
+    <div id="fb-${e.id}"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
+      ${!p.done?`<button class="btn btn-primary" onclick="answerQuestion('${e.id}',${e.answer})">Responder</button>`:`<button class="btn btn-secondary" onclick="document.getElementById('q-${e.id}').querySelector('.options').style.pointerEvents='auto';document.getElementById('q-${e.id}').querySelectorAll('.option').forEach(x=>{x.style.opacity='1';x.style.pointerEvents='auto'});document.getElementById('q-${e.id}').querySelectorAll('input').forEach(x=>x.disabled=false);document.getElementById('fb-${e.id}').innerHTML='';Progress.get();const p=Progress.get();delete p['${e.id}'];localStorage.setItem('ponteProgress',JSON.stringify(p));render()">Responder novamente</button><span class="chip" style="align-self:center">Concluído</span>`}
+    </div>
+  </div>`}).join('');
+  const totalEx=exercises.length;
+  const totalQNum=db.exercises.length;
+  const done=Progress.total();
+  const pct=Progress.pct(totalQNum);
+  const content=`<div class="page-title">
+    <div><h1>Exercícios</h1><p>Pratique e aprenda com o feedback instantâneo.</p></div>
+    <span class="chip" aria-label="${done} de ${totalQNum} exercícios concluídos">${done}/${totalQNum} concluídos</span>
+  </div>
+  ${progressOverview()}
+  ${selector}
+  ${totalEx?`<section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Pratique</h2><span class="badge">${totalEx}</span></div><div class="quiz">${list}</div></section>`:`<div class="empty">Nenhum exercício para este filtro.</div>`}`;
+  document.body.innerHTML=AlunoUI.layout(user,content,'exercicios');
+}
+function answerQuestion(id,correctIndex){
+  const picked=document.querySelector('input[name="q'+id+'"]:checked');
+  if(!picked){toast('Selecione uma alternativa.');return}
+  const selected=Number(picked.value);
+  const ok=Answer.submit(id,selected,correctIndex);
+  const e=db.exercises.find(x=>x.id===id);
+  const box=document.getElementById('fb-'+id);
+  const klass=ok?'feedback-ok':'feedback-err';
+  const title=ok?'Resposta correta 🎉':'Vamos revisar ✏️';
+  box.innerHTML=`<div class="${klass}" style="margin-top:14px"><strong>${title}</strong><div style="margin-top:6px">${esc(e.explanation)}</div></div>`;
+  setTimeout(render,1600);
+}
+render();
+</script></body></html>

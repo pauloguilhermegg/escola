@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avisos — Professor — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/professor.js"></script><script>
+const user=Auth.requireRole('professor');
+let db=Store.get();
+const content=`<div class="page-title"><div><h1>Avisos</h1><p>Envie comunicados simples para a turma (prazos, novas listas, avisos gerais).</p></div><button class="btn btn-primary" onclick="newNoticeFlow(db)">+ Novo aviso</button></div>
+<div class="panel">
+  <div class="announcement-list" role="list">
+    ${db.announcements.map((a,i)=>`<div class="list-row" role="listitem">
+      <span class="dot dot-orange" aria-hidden="true"></span>
+      <div class="row-main">
+        <strong>${esc(a.title)}</strong>
+        <small>${esc(subj(db,a.subjectId).name)} • ${esc(a.date)}</small>
+        <div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div>
+      </div>
+      <button class="btn btn-secondary" onclick="removeA('${a.id}')" aria-label="Remover aviso ${i+1}">🗑</button>
+    </div>`).join('')||'<div class="empty">Nenhum aviso publicado ainda.</div>'}
+  </div>
+</div>`;
+document.body.innerHTML=ProfessorUI.layout(user,content,'avisos');
+function removeA(id){if(!confirm('Remover este aviso?'))return;db.announcements=db.announcements.filter(x=>x.id!==id);Store.set(db);toast('Aviso removido.');setTimeout(()=>location.reload(),500)}
+</script></body></html>

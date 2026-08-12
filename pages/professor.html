@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel do Professor — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/professor.js"></script><script>
+const user=Auth.requireRole('professor');
+let db=Store.get();
+const content=`<div class="page-title">
+  <div>
+    <h1>Painel do Professor</h1>
+    <p>Publique materiais e acompanhe o que a turma tem para revisar.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="newContentFlow(db,user)">+ Novo conteúdo</button>
+    <button class="btn btn-secondary" onclick="newExerciseFlow(db)">+ Novo exercício</button>
+  </div>
+</div>
+<div class="cards" role="list">
+  <div class="stat-card" role="listitem"><small>Conteúdos</small><strong>${db.contents.length}</strong><span>publicados</span></div>
+  <div class="stat-card" role="listitem"><small>Exercícios</small><strong>${db.exercises.length}</strong><span>disponíveis</span></div>
+  <div class="stat-card" role="listitem"><small>Avisos</small><strong>${db.announcements.length}</strong><span>ativos</span></div>
+  <div class="stat-card" role="listitem"><small>Alunos (demo)</small><strong>${db.users.filter(u=>u.role==='aluno').length}</strong><span>perfil aluno</span></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Conteúdos recentes</h2><a href="conteudos.html">Gerenciar →</a></div>
+    <div class="table-wrapper" style="overflow:auto">
+      <table class="table" aria-label="Conteúdos recentes">
+        <thead><tr><th>Título</th><th>Disciplina</th><th>Trimestre</th><th>Leve</th></tr></thead>
+        <tbody>${db.contents.slice(-6).reverse().map(c=>`<tr><td><b>${esc(c.title)}</b><br><small class="small-muted">${esc(c.author||user.name)}</small></td><td>${esc(subj(db,c.subjectId).name)}</td><td>${esc(c.term)}</td><td>${c.light?'<span class="chip orange">Sim</span>':'<span class="chip">Não</span>'}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Dificuldades observadas (exemplo)</h2></div>
+    <p style="color:#6b8090;font-size:13px">Em um sistema real, esta área consolidaria dados de turmas completas sem expor notas individuais publicamente — agregando erros mais comuns e conteúdos com menor taxa de acerto.</p>
+    ${db.subjects.slice(0,5).map((x,i)=>{const p=[78,64,58,71,49][i];return `<div style="margin-top:13px"><div class="panel-head" style="margin-bottom:7px"><span style="font-size:12px;font-weight:750">${esc(x.name)}</span><span style="font-size:11px;color:#6b8090">${p}% de acerto agregado</span></div><div class="progress-bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p}%;${p<60?'background:#ff9e45':''}"></span></div></div>`}).join('')}
+    <div class="demo-banner" style="margin-top:18px"><span aria-hidden="true">ℹ️</span> Neste protótipo, os números são de exemplo. Em produção, as métricas seriam calculadas a partir das respostas coletadas no banco de dados.</div>
+  </section>
+</div>
+<section class="panel" style="margin-top:16px">
+  <div class="panel-head"><h2>Ações rápidas</h2></div>
+  <div class="grid-2">
+    <div class="material-link" role="button" tabindex="0" onclick="newContentFlow(db,user)" style="cursor:pointer">
+      <div class="ml-ic slide" aria-hidden="true">+</div>
+      <div class="ml-txt"><strong>Publicar conteúdo</strong><small>Crie um material de estudo para uma disciplina.</small></div>
+      <span class="go" aria-hidden="true">↗</span>
+    </div>
+    <div class="material-link" role="button" tabindex="0" onclick="newExerciseFlow(db)" style="cursor:pointer">
+      <div class="ml-ic resumo" aria-hidden="true">?</div>
+      <div class="ml-txt"><strong>Criar exercício</strong><small>Adicione uma pergunta com feedback para os alunos.</small></div>
+      <span class="go" aria-hidden="true">↗</span>
+    </div>
+    <div class="material-link" role="button" tabindex="0" onclick="location.href='avisos.html'" style="cursor:pointer">
+      <div class="ml-ic texto" aria-hidden="true">!</div>
+      <div class="ml-txt"><strong>Enviar aviso</strong><small>Comunique prazos, listas e lembretes à turma.</small></div>
+      <span class="go" aria-hidden="true">↗</span>
+    </div>
+    <div class="material-link" role="button" tabindex="0" onclick="location.href='exercicios-professor.html'" style="cursor:pointer">
+      <div class="ml-ic pdf" aria-hidden="true">✓</div>
+      <div class="ml-txt"><strong>Ver exercícios criados</strong><small>Lista de questões disponíveis.</small></div>
+      <span class="go" aria-hidden="true">↗</span>
+    </div>
+  </div>
+</section>`;
+document.body.innerHTML=ProfessorUI.layout(user,content,'inicio');
+</script></body></html>

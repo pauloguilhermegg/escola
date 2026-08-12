@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar do Futuro — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/aluno.js"></script><script>
+const user=Auth.requireRole('aluno');
+const db=Store.get();
+const icons={Curso:'📘',Bolsa:'🎓',Oportunidade:'🏆',Recurso:'🌐',Programa:'🌍'};
+const content=`<div class="page-title"><div>
+  <h1>Radar do Futuro ✦</h1>
+  <p>Exemplos de bolsas, cursos e oportunidades educacionais gratuitas.</p>
+</div></div>
+<div class="demo-banner" style="margin-bottom:18px">
+  <span aria-hidden="true">ℹ️</span>
+  <div>Os itens abaixo são <strong>demonstrativos</strong>. Em uma versão real, os links apontariam para fontes oficiais e verificadas (programas governamentais, instituições, editais abertos).</div>
+</div>
+<div class="feature-grid">
+  ${db.opportunities.map(o=>`<article class="feature-card">
+    <div class="panel-head" style="margin:0 0 10px 0">
+      <div class="icon-circle" aria-hidden="true">${icons[o.type]||'✦'}</div>
+      <span class="chip">${esc(o.type)}</span>
+    </div>
+    <h3>${esc(o.title)}</h3>
+    <p style="margin-top:8px">${esc(o.text)}</p>
+    <button class="btn btn-secondary" style="margin-top:16px;width:100%" onclick="toast('Item demonstrativo. Em produção abriria uma fonte verificada.')">Ver oportunidade →</button>
+  </article>`).join('')}
+</div>
+<section class="panel" style="margin-top:18px">
+  <div class="panel-head"><h2>Onde procurar oportunidades reais?</h2></div>
+  <div class="grid-2">
+    <div class="material-link"><div class="ml-ic resumo" aria-hidden="true">F</div><div class="ml-txt"><strong>Fonte oficial do Governo Federal</strong><small>Portal Único, editais e bolsas (exemplo).</small></div><span class="go" aria-hidden="true">↗</span></div>
+    <div class="material-link"><div class="ml-ic slide" aria-hidden="true">I</div><div class="ml-txt"><strong>Instituições públicas</strong><small>IFs, universidades públicas e secretarias de educação.</small></div><span class="go" aria-hidden="true">↗</span></div>
+    <div class="material-link"><div class="ml-ic pdf" aria-hidden="true">E</div><div class="ml-txt"><strong>Plataformas gratuitas</strong><small>Khan Academy, Coursera com bolsa, Alura Start, TED-Ed.</small></div><span class="go" aria-hidden="true">↗</span></div>
+    <div class="material-link"><div class="ml-ic video" aria-hidden="true">O</div><div class="ml-txt"><strong>Olimpíadas acadêmicas</strong><small>OBMEP, OBB, OBF, ONC, OLL e outras.</small></div><span class="go" aria-hidden="true">↗</span></div>
+  </div>
+</section>`;
+document.body.innerHTML=AlunoUI.layout(user,content,'oportunidades');
+</script></body></html>

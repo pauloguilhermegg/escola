@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body class="auth-page">
+<section class="auth-card" role="main">
+  <a class="brand" href="../index.html" aria-label="Voltar ao início"><span class="brand-mark" aria-hidden="true">PS</span><span>Ponte do Saber</span></a>
+  <h1 id="title">Entrar no protótipo</h1>
+  <p>Acesse como aluno, professor ou administrador usando uma conta demonstrativa.</p>
+  <form id="loginForm" class="auth-form" aria-labelledby="title">
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" required autocomplete="email" value="aluno@pontedosaber.com" aria-describedby="emailHelp">
+      <small id="emailHelp" class="small-muted">Use uma das contas demonstrativas abaixo.</small>
+    </div>
+    <div class="field">
+      <label for="password">Senha</label>
+      <input id="password" type="password" required autocomplete="current-password" value="123456">
+    </div>
+    <button class="btn btn-primary btn-lg" type="submit">Entrar</button>
+  </form>
+  <div class="demo-box" aria-label="Contas demonstrativas">
+    <b>Contas demonstrativas</b><br>
+    <span class="kbd">aluno@pontedosaber.com</span> / <span class="kbd">123456</span><br>
+    <span class="kbd">professor@pontedosaber.com</span> / <span class="kbd">123456</span><br>
+    <span class="kbd">admin@pontedosaber.com</span> / <span class="kbd">123456</span>
+  </div>
+  <div style="margin-top:15px;font-size:12px;color:#6b8090">
+    <strong>⚠️ Protótipo escolar.</strong> Os dados ficam apenas no seu navegador (localStorage). Não utilize senhas reais.
+  </div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../js/data.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+const form=document.getElementById('loginForm');
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)};
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=Auth.login(email.value.trim(),password.value);
+  if(!u){toast('E-mail ou senha inválidos.');return}
+  toast('Entrando...');
+  setTimeout(()=>Auth.redirectFor(u.role),350);
+});
+</script>
+</body></html>
