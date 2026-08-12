@@ -1,15 +1,37 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conteúdos — Professor — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/professor.js"></script><script>
-const user=Auth.requireRole('professor');
-let db=Store.get();
-function render(){
-  const rows=db.contents.slice().reverse().map(c=>`<tr>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Conteúdos — Professor — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/professor.js"></script>
+    <script>
+      const user = Auth.requireRole("professor");
+      let db = Store.get();
+      function render() {
+        const rows = db.contents
+          .slice()
+          .reverse()
+          .map(
+            (c) => `<tr>
     <td><b>${esc(c.title)}</b><br><small class="small-muted">${esc(c.description)}</small></td>
-    <td>${esc(subj(db,c.subjectId).name)}</td>
+    <td>${esc(subj(db, c.subjectId).name)}</td>
     <td>${esc(c.term)}</td>
-    <td>${c.light?'<span class="chip orange">Sim</span>':'<span class="chip">Não</span>'}</td>
+    <td>${c.light ? '<span class="chip orange">Sim</span>' : '<span class="chip">Não</span>'}</td>
     <td><div style="display:flex;gap:6px"><button class="btn btn-secondary" onclick="view('${c.id}')">Ver</button><button class="btn btn-secondary" onclick="removeC('${c.id}')" aria-label="Remover conteúdo">🗑</button></div></td>
-  </tr>`).join('');
-  const content=`<div class="page-title">
+  </tr>`
+          )
+          .join("");
+        const content = `<div class="page-title">
     <div><h1>Conteúdos</h1><p>Gerencie o material que será disponibilizado aos alunos.</p></div>
     <button class="btn btn-primary" onclick="newContentFlow(db,user)">+ Novo conteúdo</button>
   </div>
@@ -24,10 +46,31 @@ function render(){
       </table>
     </div>
   </div>`;
-  document.body.innerHTML=ProfessorUI.layout(user,content,'conteudos');
-}
-function filterRows(v){const q=v.toLowerCase();document.querySelectorAll('#rows tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')}
-function view(id){const c=db.contents.find(x=>x.id===id);modal(esc(c.title),`<p class="small-muted">${esc(subj(db,c.subjectId).name)} • ${esc(c.term)} • ${esc(c.author||user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="document.querySelector('.modal-backdrop').remove()">Fechar</button></div>`)}
-function removeC(id){if(!confirm('Remover este conteúdo do protótipo?'))return;db.contents=db.contents.filter(x=>x.id!==id);Store.set(db);toast('Conteúdo removido.');setTimeout(()=>render(),500)}
-render();
-</script></body></html>
+        document.body.innerHTML = ProfessorUI.layout(user, content, "conteudos");
+      }
+      function filterRows(v) {
+        const q = v.toLowerCase();
+        document
+          .querySelectorAll("#rows tr")
+          .forEach(
+            (r) => (r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none")
+          );
+      }
+      function view(id) {
+        const c = db.contents.find((x) => x.id === id);
+        modal(
+          esc(c.title),
+          `<p class="small-muted">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="document.querySelector('.modal-backdrop').remove()">Fechar</button></div>`
+        );
+      }
+      function removeC(id) {
+        if (!confirm("Remover este conteúdo do protótipo?")) return;
+        db.contents = db.contents.filter((x) => x.id !== id);
+        Store.set(db);
+        toast("Conteúdo removido.");
+        setTimeout(() => render(), 500);
+      }
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,257 @@
+/* Modal Fixes and Improvements */
+
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(18, 42, 62, 0.4) !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 16px !important;
+  z-index: 999 !important;
+  overflow-y: auto !important;
+}
+
+.modal-backdrop.show {
+  display: grid !important;
+}
+
+.modal {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 20px 60px rgba(34, 74, 112, 0.25) !important;
+  width: min(700px, 100%) !important;
+  max-height: min(90vh, calc(100vh - 32px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.modal .panel-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 20px 24px !important;
+  border-bottom: 1px solid var(--line) !important;
+  flex-shrink: 0 !important;
+  background: #fff !important;
+  gap: 16px !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.modal .panel-head h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  color: var(--ink) !important;
+  flex: 1 !important;
+}
+
+.modal .panel-head button {
+  background: transparent !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  color: var(--muted) !important;
+  font-size: 20px !important;
+  padding: 4px 8px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+  transition: color 0.2s !important;
+}
+
+.modal .panel-head button:hover {
+  color: var(--ink) !important;
+}
+
+/* Modal content wrapper with scroll */
+.modal > *:not(.panel-head):not(.modal-actions) {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex: 1 !important;
+  padding: 24px !important;
+}
+
+.modal .auth-form,
+.modal form {
+  display: grid !important;
+  gap: 13px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.modal-backdrop .auth-form {
+  overflow-y: auto !important;
+  max-height: calc(90vh - 150px) !important;
+  padding: 24px !important;
+}
+
+/* Content that needs scroll */
+.modal .detail-content {
+  overflow-y: auto !important;
+  max-height: calc(90vh - 150px) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1.6 !important;
+  white-space: pre-wrap !important;
+  word-wrap: break-word !important;
+}
+
+.modal .announcement-list {
+  overflow-y: auto !important;
+  max-height: calc(90vh - 150px) !important;
+  padding: 0 !important;
+}
+
+.modal .modal-actions {
+  display: flex !important;
+  gap: 8px !important;
+  padding: 16px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  background: #f7fbff !important;
+  flex-shrink: 0 !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap-reverse !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.modal .modal-actions .btn {
+  margin: 0 !important;
+}
+
+.modal .field {
+  display: grid !important;
+  gap: 6px !important;
+  margin-bottom: 0 !important;
+}
+
+.modal .field label {
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  color: var(--ink) !important;
+}
+
+.modal .field input,
+.modal .field select,
+.modal .field textarea {
+  width: 100% !important;
+  border: 1px solid #cfdfeb !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  color: var(--ink) !important;
+}
+
+.modal .field input::placeholder,
+.modal .field textarea::placeholder {
+  color: #9eb5c6 !important;
+}
+
+.modal .field input:focus,
+.modal .field select:focus,
+.modal .field textarea:focus {
+  outline: 2px solid var(--blue) !important;
+  outline-offset: 0 !important;
+  border-color: var(--blue) !important;
+}
+
+.modal .field textarea {
+  min-height: 120px !important;
+  resize: vertical !important;
+}
+
+/* Responsive modal */
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 12px !important;
+  }
+
+  .modal {
+    width: 100% !important;
+    max-height: calc(100vh - 24px) !important;
+    border-radius: 16px !important;
+  }
+
+  .modal .panel-head {
+    padding: 16px !important;
+  }
+
+  .modal > *:not(.panel-head):not(.modal-actions) {
+    padding: 16px !important;
+  }
+
+  .modal .auth-form,
+  .modal form {
+    max-height: calc(100vh - 150px) !important;
+  }
+
+  .modal .detail-content {
+    max-height: calc(100vh - 150px) !important;
+  }
+
+  .modal .announcement-list {
+    max-height: calc(100vh - 150px) !important;
+  }
+
+  .modal .modal-actions {
+    padding: 12px 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop {
+    padding: 8px !important;
+  }
+
+  .modal {
+    max-height: calc(100vh - 16px) !important;
+  }
+
+  .modal .modal-actions {
+    flex-direction: column-reverse !important;
+  }
+
+  .modal .modal-actions .btn {
+    width: 100% !important;
+  }
+}
+
+/* Scrollbar styling */
+.modal-backdrop::-webkit-scrollbar,
+.modal > *:not(.panel-head):not(.modal-actions)::-webkit-scrollbar,
+.modal .auth-form::-webkit-scrollbar,
+.modal form::-webkit-scrollbar,
+.modal .detail-content::-webkit-scrollbar,
+.modal .announcement-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-backdrop::-webkit-scrollbar-track,
+.modal > *:not(.panel-head):not(.modal-actions)::-webkit-scrollbar-track,
+.modal .auth-form::-webkit-scrollbar-track,
+.modal form::-webkit-scrollbar-track,
+.modal .detail-content::-webkit-scrollbar-track,
+.modal .announcement-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-backdrop::-webkit-scrollbar-thumb,
+.modal > *:not(.panel-head):not(.modal-actions)::-webkit-scrollbar-thumb,
+.modal .auth-form::-webkit-scrollbar-thumb,
+.modal form::-webkit-scrollbar-thumb,
+.modal .detail-content::-webkit-scrollbar-thumb,
+.modal .announcement-list::-webkit-scrollbar-thumb {
+  background: #d9e3ec;
+  border-radius: 4px;
+}
+
+.modal-backdrop::-webkit-scrollbar-thumb:hover,
+.modal > *:not(.panel-head):not(.modal-actions)::-webkit-scrollbar-thumb:hover,
+.modal .auth-form::-webkit-scrollbar-thumb:hover,
+.modal form::-webkit-scrollbar-thumb:hover,
+.modal .detail-content::-webkit-scrollbar-thumb:hover,
+.modal .announcement-list::-webkit-scrollbar-thumb:hover {
+  background: #b7d0e4;
+}

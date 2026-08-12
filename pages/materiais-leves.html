@@ -1,20 +1,66 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Materiais Leves — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/exercises.js"></script><script src="../js/aluno.js"></script><script>
-const user=Auth.requireRole('aluno');
-const db=Store.get();
-const terms=['Todos','1º trimestre','2º trimestre','3º trimestre'];
-let currentTerm='Todos';
-const subjectIcons={mat:'∫',por:'A',bio:'🧬',his:'⌛',soc:'◌',fis:'F',qui:'⚗',geo:'◉',fil:'☼',eng:'EN'};
-function termFilter(items){return currentTerm==='Todos'?items:items.filter(x=>x.term===currentTerm)}
-function renderLight(){
-  const mats=termFilter(db.lightMaterials||[]);
-  const cards=mats.map(m=>`<article class="feature-card"><span class="chip orange" style="margin-bottom:10px">${esc(m.type)}</span><div class="panel-head" style="margin:0 0 10px 0"><div class="icon-circle" aria-hidden="true">${subjectIcons[m.subjectId]||'•'}</div><small style="color:var(--muted);font-weight:750;font-size:11px">${esc(subj(db,m.subjectId).name)} • ${esc(m.term)}</small></div><h3 style="margin:0 0 8px 0">${esc(m.title)}</h3><pre style="white-space:pre-wrap;font-family:inherit;color:#587285;font-size:13px;background:#f4f9fd;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin:0 0 14px 0">${esc(m.body)}</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" onclick="openLight('${m.id}')">Ler completo</button>${AlunoUI.favoriteButton(m.id)}</div></article>`).join('');
-  const plus=`<div class="demo-banner" style="margin-bottom:16px"><span aria-hidden="true">☁️</span> Conteúdos organizados para facilitar o estudo mesmo com conexão limitada. Priorizamos textos, resumos e exercícios — sem vídeos pesados nesta seção.</div>`;
-  const selector=`<div class="toolbar"><div class="term-selector" role="tablist" aria-label="Filtrar por trimestre">${terms.map(t=>`<button role="tab" aria-selected="${t===currentTerm}" class="${t===currentTerm?'active':''}" onclick="setTerm('${t}')">${t}</button>`).join('')}</div></div>`;
-  const total=mats.length;
-  const content=`<div class="page-title"><div><h1>Materiais leves ☁️</h1><p>Conteúdos organizados para conexões lentas ou planos de dados pequenos.</p></div><span class="badge" aria-label="${total} materiais leves disponíveis">${total}</span></div>${plus}${selector}${mats?`<div class="feature-grid">${cards}</div>`:`<div class="empty">Nenhum material leve para este trimestre.</div>`}`;
-  document.body.innerHTML=AlunoUI.layout(user,content,'leves')
-}
-function setTerm(t){currentTerm=t;renderLight()}
-function openLight(id){const m=db.lightMaterials.find(x=>x.id===id);modal(esc(m.title),`<div class="small-muted" style="margin-bottom:10px">${esc(subj(db,m.subjectId).name)} • ${esc(m.term)} • ${esc(m.type)}</div><pre style="white-space:pre-wrap;font-family:inherit;color:#3f5668;font-size:15px;line-height:1.65;background:#f4f9fd;padding:16px 18px;border-radius:14px;border:1px solid var(--line);margin:0">${esc(m.body)}</pre><div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar para disciplinas</a><a class="btn btn-primary" href="exercicios.html">Praticar exercícios →</a></div>`)}
-renderLight();
-</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Materiais Leves — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/exercises.js"></script>
+    <script src="../js/aluno.js"></script>
+    <script>
+      const user = Auth.requireRole("aluno");
+      const db = Store.get();
+      const terms = ["Todos", "1º trimestre", "2º trimestre", "3º trimestre"];
+      let currentTerm = "Todos";
+      const subjectIcons = {
+        mat: "∫",
+        por: "A",
+        bio: "🧬",
+        his: "⌛",
+        soc: "◌",
+        fis: "F",
+        qui: "⚗",
+        geo: "◉",
+        fil: "☼",
+        eng: "EN",
+      };
+      function termFilter(items) {
+        return currentTerm === "Todos" ? items : items.filter((x) => x.term === currentTerm);
+      }
+      function renderLight() {
+        const mats = termFilter(db.lightMaterials || []);
+        const cards = mats
+          .map(
+            (m) =>
+              `<article class="feature-card"><span class="chip orange" style="margin-bottom:10px">${esc(m.type)}</span><div class="panel-head" style="margin:0 0 10px 0"><div class="icon-circle" aria-hidden="true">${subjectIcons[m.subjectId] || "•"}</div><small style="color:var(--muted);font-weight:750;font-size:11px">${esc(subj(db, m.subjectId).name)} • ${esc(m.term)}</small></div><h3 style="margin:0 0 8px 0">${esc(m.title)}</h3><pre style="white-space:pre-wrap;font-family:inherit;color:#587285;font-size:13px;background:#f4f9fd;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin:0 0 14px 0">${esc(m.body)}</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" onclick="openLight('${m.id}')">Ler completo</button>${AlunoUI.favoriteButton(m.id)}</div></article>`
+          )
+          .join("");
+        const plus = `<div class="demo-banner" style="margin-bottom:16px"><span aria-hidden="true">☁️</span> Conteúdos organizados para facilitar o estudo mesmo com conexão limitada. Priorizamos textos, resumos e exercícios — sem vídeos pesados nesta seção.</div>`;
+        const selector = `<div class="toolbar"><div class="term-selector" role="tablist" aria-label="Filtrar por trimestre">${terms.map((t) => `<button role="tab" aria-selected="${t === currentTerm}" class="${t === currentTerm ? "active" : ""}" onclick="setTerm('${t}')">${t}</button>`).join("")}</div></div>`;
+        const total = mats.length;
+        const content = `<div class="page-title"><div><h1>Materiais leves ☁️</h1><p>Conteúdos organizados para conexões lentas ou planos de dados pequenos.</p></div><span class="badge" aria-label="${total} materiais leves disponíveis">${total}</span></div>${plus}${selector}${mats ? `<div class="feature-grid">${cards}</div>` : `<div class="empty">Nenhum material leve para este trimestre.</div>`}`;
+        document.body.innerHTML = AlunoUI.layout(user, content, "leves");
+      }
+      function setTerm(t) {
+        currentTerm = t;
+        renderLight();
+      }
+      function openLight(id) {
+        const m = db.lightMaterials.find((x) => x.id === id);
+        modal(
+          esc(m.title),
+          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, m.subjectId).name)} • ${esc(m.term)} • ${esc(m.type)}</div><pre style="white-space:pre-wrap;font-family:inherit;color:#3f5668;font-size:15px;line-height:1.65;background:#f4f9fd;padding:16px 18px;border-radius:14px;border:1px solid var(--line);margin:0">${esc(m.body)}</pre><div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar para disciplinas</a><a class="btn btn-primary" href="exercicios.html">Praticar exercícios →</a></div>`
+        );
+      }
+      renderLight();
+    </script>
+  </body>
+</html>

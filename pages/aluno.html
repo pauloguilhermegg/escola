@@ -1,63 +1,96 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel do Aluno — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/exercises.js"></script><script src="../js/aluno.js"></script><script>
-const user=Auth.requireRole('aluno');
-const db=Store.get();
-const icons=AlunoUI.icons;
-const totalDone=Progress.total();
-const pctGeral=Progress.pct(db.exercises.length);
-const lastContent=db.contents[0]||null;
-const summary=`<div class="cards" role="list">
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Painel do Aluno — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/exercises.js"></script>
+    <script src="../js/aluno.js"></script>
+    <script>
+      const user = Auth.requireRole("aluno");
+      const db = Store.get();
+      const icons = AlunoUI.icons;
+      const totalDone = Progress.total();
+      const pctGeral = Progress.pct(db.exercises.length);
+      const lastContent = db.contents[0] || null;
+      const summary = `<div class="cards" role="list">
   <div class="stat-card" role="listitem"><small>Disciplinas</small><strong>${db.subjects.length}</strong><span>matérias disponíveis</span></div>
   <div class="stat-card" role="listitem"><small>Exercícios</small><strong>${db.exercises.length}</strong><span>no protótipo</span></div>
   <div class="stat-card" role="listitem"><small>Concluídos</small><strong>${totalDone}</strong><span>atividades respondidas</span></div>
   <div class="stat-card" role="listitem"><small>Progresso geral</small><strong>${pctGeral}%</strong><span>aprendizagem registrada</span></div>
 </div>`;
-const continueCard=lastContent?`<section class="panel"><div class="panel-head"><h2>Continue estudando</h2><a href="disciplinas.html">Ver tudo</a></div>
+      const continueCard = lastContent
+        ? `<section class="panel"><div class="panel-head"><h2>Continue estudando</h2><a href="disciplinas.html">Ver tudo</a></div>
 <div class="list-row">
-  <div class="course-icon" aria-hidden="true">${icons[lastContent.subjectId]||'•'}</div>
+  <div class="course-icon" aria-hidden="true">${icons[lastContent.subjectId] || "•"}</div>
   <div class="row-main">
     <strong>${esc(lastContent.title)}</strong>
-    <small>${esc(subj(db,lastContent.subjectId).name)} • ${esc(lastContent.term)}</small>
+    <small>${esc(subj(db, lastContent.subjectId).name)} • ${esc(lastContent.term)}</small>
     <div class="progress-bar" style="margin-top:8px" aria-label="Progresso parcial"><span style="width:72%"></span></div>
   </div>
   <button class="btn btn-secondary" onclick="openContent('${lastContent.id}')">Abrir</button>
-</div></section>`:'';
-const nextActivities=`<section class="panel"><div class="panel-head"><h2>Próximas atividades</h2><a href="exercicios.html">Resolver</a></div>
+</div></section>`
+        : "";
+      const nextActivities = `<section class="panel"><div class="panel-head"><h2>Próximas atividades</h2><a href="exercicios.html">Resolver</a></div>
 <div class="announcement-list" role="list">
-  ${db.exercises.slice(0,4).map((e,i)=>{const done=Progress.get()[e.id]?.done;return `<div class="list-row" role="listitem">
-    <span class="chip ${done?'':'orange'}" aria-label="${done?'Concluído':'Pendente'}">${done?'FEITO':'EXERCÍCIO'}</span>
+  ${db.exercises
+    .slice(0, 4)
+    .map((e, i) => {
+      const done = Progress.get()[e.id]?.done;
+      return `<div class="list-row" role="listitem">
+    <span class="chip ${done ? "" : "orange"}" aria-label="${done ? "Concluído" : "Pendente"}">${done ? "FEITO" : "EXERCÍCIO"}</span>
     <div class="row-main">
-      <strong>${esc(e.question.length>72?e.question.slice(0,72)+'…':e.question)}</strong>
-      <small>${esc(subj(db,e.subjectId).name)}</small>
+      <strong>${esc(e.question.length > 72 ? e.question.slice(0, 72) + "…" : e.question)}</strong>
+      <small>${esc(subj(db, e.subjectId).name)}</small>
     </div>
-    <a class="btn btn-secondary" href="exercicios.html" aria-label="Resolver exercício ${i+1}">→</a>
-  </div>`}).join('')}
+    <a class="btn btn-secondary" href="exercicios.html" aria-label="Resolver exercício ${i + 1}">→</a>
+  </div>`;
+    })
+    .join("")}
 </div></section>`;
-const progressBar=`<aside class="panel">
+      const progressBar = `<aside class="panel">
   <div class="panel-head"><h2>Progresso semanal</h2><span class="chip" aria-label="${pctGeral} por cento">${pctGeral}%</span></div>
   <div class="result-num" aria-hidden="true">${pctGeral}%</div>
   <p style="color:#667e90;font-size:13px">Seu progresso aumenta quando você conclui atividades.</p>
   <div class="progress-bar" role="progressbar" aria-valuenow="${pctGeral}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pctGeral}%"></span></div>
   <div class="panel-head" style="margin-top:24px"><h2>Avisos</h2></div>
   <div class="announcement-list">
-    ${db.announcements.slice(0,4).map(a=>`<div class="list-row">
+    ${db.announcements
+      .slice(0, 4)
+      .map(
+        (a) => `<div class="list-row">
       <span class="dot dot-orange" aria-hidden="true"></span>
       <div class="row-main">
         <strong>${esc(a.title)}</strong>
-        <small>${esc(a.date)} • ${esc(subj(db,a.subjectId).name)}</small>
+        <small>${esc(a.date)} • ${esc(subj(db, a.subjectId).name)}</small>
         <div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div>
       </div>
-    </div>`).join('')}
+    </div>`
+      )
+      .join("")}
   </div>
 </aside>`;
-const progressBySubject=`<section class="panel">
+      const progressBySubject = `<section class="panel">
   <div class="panel-head"><h2>Progresso por disciplina</h2><a href="disciplinas.html">Abrir disciplinas →</a></div>
-  <div class="cards">${db.subjects.slice(0,8).map(s=>AlunoUI.progressCard(db,s.id)).join('')}</div>
+  <div class="cards">${db.subjects
+    .slice(0, 8)
+    .map((s) => AlunoUI.progressCard(db, s.id))
+    .join("")}</div>
 </section>`;
-const search=`<div class="toolbar"><input class="search field" id="globalSearch" placeholder="Buscar conteúdo, disciplina ou exercício..." oninput="searchAll(this.value)" aria-label="Busca global">
+      const search = `<div class="toolbar"><input class="search field" id="globalSearch" placeholder="Buscar conteúdo, disciplina ou exercício..." oninput="searchAll(this.value)" aria-label="Busca global">
 <button class="btn btn-secondary" onclick="searchAll(document.getElementById('globalSearch').value)" aria-label="Pesquisar">Pesquisar</button></div><div id="searchResults"></div>`;
-const content=`<div class="page-title">
+      const content = `<div class="page-title">
   <div>
-    <h1>Olá, ${esc(user.name.split(' ')[0])} 👋</h1>
+    <h1>Olá, ${esc(user.name.split(" ")[0])} 👋</h1>
     <p>Veja o que está acontecendo nos seus estudos hoje.</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -75,7 +108,61 @@ ${summary}
   </div>
   ${progressBar}
 </div>`;
-document.body.innerHTML=AlunoUI.layout(user,content,'inicio');
-function searchAll(q){const box=document.getElementById('searchResults');if(!q.trim()){box.innerHTML='';return}const term=q.toLowerCase();const cs=db.contents.filter(c=>(c.title+' '+c.description+' '+subj(db,c.subjectId).name).toLowerCase().includes(term)).slice(0,6);const es=db.exercises.filter(e=>(e.question+' '+subj(db,e.subjectId).name).toLowerCase().includes(term)).slice(0,6);const total=cs.length+es.length;box.innerHTML='<section class="panel" style="margin-bottom:16px"><div class="panel-head"><h2>Resultados da busca</h2><span class="badge" aria-label="'+total+' resultados">'+total+'</span></div>'+[...cs.map(c=>`<div class="list-row"><span class="chip">CONTEÚDO</span><div class="row-main"><strong>${esc(c.title)}</strong><small>${esc(subj(db,c.subjectId).name)} • ${esc(c.term)}</small></div><button class="btn btn-secondary" onclick="openContent('${c.id}')">Abrir</button></div>`),...es.map(e=>`<div class="list-row"><span class="chip orange">EXERCÍCIO</span><div class="row-main"><strong>${esc(e.question.length>80?e.question.slice(0,80)+'…':e.question)}</strong><small>${esc(subj(db,e.subjectId).name)}</small></div><a class="btn btn-secondary" href="exercicios.html">Resolver</a></div>`)].join('')+(total?'':'<div class="empty">Nenhum resultado encontrado. Tente palavras diferentes.</div>')+'</section>'}
-function openContent(id){const c=db.contents.find(x=>x.id===id);if(!c)return;const s=subj(db,c.subjectId);const mats=(db.materials||[]).filter(m=>m.contentId===id);const matHtml=mats.length?`<div class="panel-head" style="margin-top:22px"><h2>Materiais</h2></div><div class="announcement-list">${mats.map(m=>`<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase()==='pdf'?'pdf':m.type.toLowerCase()==='resumo'?'resumo':m.type.toLowerCase()==='apresentação'||m.type.toLowerCase()==='slide'?'slide':m.type.toLowerCase()==='vídeo'?'video':'texto'}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)}</small></div><span class="go" aria-hidden="true">↗</span></div>`).join('')}</div>`:'';modal(esc(c.title),`<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author||'Professor(a)')}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html">Praticar →</a></div>`)}
-</script></body></html>
+      document.body.innerHTML = AlunoUI.layout(user, content, "inicio");
+      function searchAll(q) {
+        const box = document.getElementById("searchResults");
+        if (!q.trim()) {
+          box.innerHTML = "";
+          return;
+        }
+        const term = q.toLowerCase();
+        const cs = db.contents
+          .filter((c) =>
+            (c.title + " " + c.description + " " + subj(db, c.subjectId).name)
+              .toLowerCase()
+              .includes(term)
+          )
+          .slice(0, 6);
+        const es = db.exercises
+          .filter((e) =>
+            (e.question + " " + subj(db, e.subjectId).name).toLowerCase().includes(term)
+          )
+          .slice(0, 6);
+        const total = cs.length + es.length;
+        box.innerHTML =
+          '<section class="panel" style="margin-bottom:16px"><div class="panel-head"><h2>Resultados da busca</h2><span class="badge" aria-label="' +
+          total +
+          ' resultados">' +
+          total +
+          "</span></div>" +
+          [
+            ...cs.map(
+              (c) =>
+                `<div class="list-row"><span class="chip">CONTEÚDO</span><div class="row-main"><strong>${esc(c.title)}</strong><small>${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</small></div><button class="btn btn-secondary" onclick="openContent('${c.id}')">Abrir</button></div>`
+            ),
+            ...es.map(
+              (e) =>
+                `<div class="list-row"><span class="chip orange">EXERCÍCIO</span><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${esc(subj(db, e.subjectId).name)}</small></div><a class="btn btn-secondary" href="exercicios.html">Resolver</a></div>`
+            ),
+          ].join("") +
+          (total
+            ? ""
+            : '<div class="empty">Nenhum resultado encontrado. Tente palavras diferentes.</div>') +
+          "</section>";
+      }
+      function openContent(id) {
+        const c = db.contents.find((x) => x.id === id);
+        if (!c) return;
+        const s = subj(db, c.subjectId);
+        const mats = (db.materials || []).filter((m) => m.contentId === id);
+        const matHtml = mats.length
+          ? `<div class="panel-head" style="margin-top:22px"><h2>Materiais</h2></div><div class="announcement-list">${mats.map((m) => `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase() === "pdf" ? "pdf" : m.type.toLowerCase() === "resumo" ? "resumo" : m.type.toLowerCase() === "apresentação" || m.type.toLowerCase() === "slide" ? "slide" : m.type.toLowerCase() === "vídeo" ? "video" : "texto"}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)}</small></div><span class="go" aria-hidden="true">↗</span></div>`).join("")}</div>`
+          : "";
+        modal(
+          esc(c.title),
+          `<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author || "Professor(a)")}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html">Praticar →</a></div>`
+        );
+      }
+    </script>
+  </body>
+</html>

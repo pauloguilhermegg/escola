@@ -1,19 +1,49 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exercícios — Professor — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/professor.js"></script><script>
-const user=Auth.requireRole('professor');
-let db=Store.get();
-const rows=db.exercises.slice().reverse().map(e=>`<div class="list-row">
-  <span class="chip">${esc(subj(db,e.subjectId).name)}</span>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Exercícios — Professor — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/professor.js"></script>
+    <script>
+      const user = Auth.requireRole("professor");
+      let db = Store.get();
+      const rows = db.exercises
+        .slice()
+        .reverse()
+        .map(
+          (e) => `<div class="list-row">
+  <span class="chip">${esc(subj(db, e.subjectId).name)}</span>
   <div class="row-main">
     <strong>${esc(e.question)}</strong>
-    <small>Alternativa correta: <b>${['A','B','C','D'][e.answer]}</b> — ${esc(e.options[e.answer])}</small>
+    <small>Alternativa correta: <b>${["A", "B", "C", "D"][e.answer]}</b> — ${esc(e.options[e.answer])}</small>
     <div class="small-muted" style="margin-top:4px">Explicação: ${esc(e.explanation)}</div>
   </div>
   <button class="btn btn-secondary" onclick="removeE('${e.id}')" aria-label="Remover exercício">🗑</button>
-</div>`).join('');
-const content=`<div class="page-title"><div><h1>Exercícios</h1><p>Questões disponíveis para os alunos praticarem.</p></div><button class="btn btn-primary" onclick="newExerciseFlow(db)">+ Novo exercício</button></div>
+</div>`
+        )
+        .join("");
+      const content = `<div class="page-title"><div><h1>Exercícios</h1><p>Questões disponíveis para os alunos praticarem.</p></div><button class="btn btn-primary" onclick="newExerciseFlow(db)">+ Novo exercício</button></div>
 <div class="panel">
-  ${db.exercises.length?`<div class="announcement-list">${rows}</div>`:`<div class="empty">Nenhum exercício cadastrado ainda.</div>`}
+  ${db.exercises.length ? `<div class="announcement-list">${rows}</div>` : `<div class="empty">Nenhum exercício cadastrado ainda.</div>`}
 </div>`;
-document.body.innerHTML=ProfessorUI.layout(user,content,'exercicios-professor');
-function removeE(id){if(!confirm('Remover este exercício?'))return;db.exercises=db.exercises.filter(x=>x.id!==id);Store.set(db);toast('Exercício removido.');setTimeout(()=>location.reload(),500)}
-</script></body></html>
+      document.body.innerHTML = ProfessorUI.layout(user, content, "exercicios-professor");
+      function removeE(id) {
+        if (!confirm("Remover este exercício?")) return;
+        db.exercises = db.exercises.filter((x) => x.id !== id);
+        Store.set(db);
+        toast("Exercício removido.");
+        setTimeout(() => location.reload(), 500);
+      }
+    </script>
+  </body>
+</html>

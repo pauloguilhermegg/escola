@@ -1,19 +1,37 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhas Disciplinas — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/exercises.js"></script><script src="../js/aluno.js"></script><script>
-const user=Auth.requireRole('aluno');
-const db=Store.get();
-const icons=AlunoUI.icons;
-const terms=['Todos','1º trimestre','2º trimestre','3º trimestre'];
-let currentTerm='Todos';
-function render(){
-  const selector=`<div class="toolbar"><div class="term-selector" role="tablist" aria-label="Filtrar por trimestre">${terms.map(t=>`<button role="tab" aria-selected="${t===currentTerm}" class="${t===currentTerm?'active':''}" onclick="setTerm('${t}')">${t}</button>`).join('')}</div></div>`;
-  const cards=db.subjects.map(s=>{
-    let cs=db.contents.filter(c=>c.subjectId===s.id);
-    let es=db.exercises.filter(e=>e.subjectId===s.id);
-    if(currentTerm!=='Todos')cs=cs.filter(c=>c.term===currentTerm);
-    const p=Progress.forSubject(db,s.id);
-    return `<article class="feature-card">
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minhas Disciplinas — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/exercises.js"></script>
+    <script src="../js/aluno.js"></script>
+    <script>
+      const user = Auth.requireRole("aluno");
+      const db = Store.get();
+      const icons = AlunoUI.icons;
+      const terms = ["Todos", "1º trimestre", "2º trimestre", "3º trimestre"];
+      let currentTerm = "Todos";
+      function render() {
+        const selector = `<div class="toolbar"><div class="term-selector" role="tablist" aria-label="Filtrar por trimestre">${terms.map((t) => `<button role="tab" aria-selected="${t === currentTerm}" class="${t === currentTerm ? "active" : ""}" onclick="setTerm('${t}')">${t}</button>`).join("")}</div></div>`;
+        const cards = db.subjects
+          .map((s) => {
+            let cs = db.contents.filter((c) => c.subjectId === s.id);
+            let es = db.exercises.filter((e) => e.subjectId === s.id);
+            if (currentTerm !== "Todos") cs = cs.filter((c) => c.term === currentTerm);
+            const p = Progress.forSubject(db, s.id);
+            return `<article class="feature-card">
       <div class="panel-head" style="margin:0 0 10px 0">
-        <span class="feature-icon" aria-hidden="true">${icons[s.id]||'•'}</span>
+        <span class="feature-icon" aria-hidden="true">${icons[s.id] || "•"}</span>
         <span class="result-num" style="font-size:16px;color:var(--blue2)">${p.pct}%</span>
       </div>
       <h3>${esc(s.name)}</h3>
@@ -26,32 +44,80 @@ function render(){
       </div>
       <div style="margin-top:18px"><button class="btn btn-secondary" onclick="showSubject('${s.id}')">Abrir disciplina →</button></div>
     </article>`;
-  }).join('');
-  const content=`<div class="page-title"><div><h1>Minhas disciplinas</h1><p>Conteúdos organizados por matéria e trimestre.</p></div></div>${selector}<div class="feature-grid">${cards}</div>`;
-  document.body.innerHTML=AlunoUI.layout(user,content,'disciplinas');
-}
-function setTerm(t){currentTerm=t;render()}
-function showSubject(id){
-  const s=db.subjects.find(x=>x.id===id);
-  let cs=db.contents.filter(c=>c.subjectId===id);
-  let es=db.exercises.filter(e=>e.subjectId===id);
-  let an=db.announcements.filter(a=>a.subjectId===id);
-  const mats=(db.materials||[]).filter(m=>{const c=db.contents.find(c=>c.id===m.contentId);return c&&c.subjectId===id});
-  const tabs=`<div class="tabs" role="tablist" aria-label="Seções da disciplina">
+          })
+          .join("");
+        const content = `<div class="page-title"><div><h1>Minhas disciplinas</h1><p>Conteúdos organizados por matéria e trimestre.</p></div></div>${selector}<div class="feature-grid">${cards}</div>`;
+        document.body.innerHTML = AlunoUI.layout(user, content, "disciplinas");
+      }
+      function setTerm(t) {
+        currentTerm = t;
+        render();
+      }
+      function showSubject(id) {
+        const s = db.subjects.find((x) => x.id === id);
+        let cs = db.contents.filter((c) => c.subjectId === id);
+        let es = db.exercises.filter((e) => e.subjectId === id);
+        let an = db.announcements.filter((a) => a.subjectId === id);
+        const mats = (db.materials || []).filter((m) => {
+          const c = db.contents.find((c) => c.id === m.contentId);
+          return c && c.subjectId === id;
+        });
+        const tabs = `<div class="tabs" role="tablist" aria-label="Seções da disciplina">
     <button class="tab-btn active" role="tab" aria-selected="true" onclick="tab(event,'cont-tab')">Conteúdos (${cs.length})</button>
     <button class="tab-btn" role="tab" aria-selected="false" onclick="tab(event,'mat-tab')">Materiais (${mats.length})</button>
     <button class="tab-btn" role="tab" aria-selected="false" onclick="tab(event,'ex-tab')">Exercícios (${es.length})</button>
     <button class="tab-btn" role="tab" aria-selected="false" onclick="tab(event,'av-tab')">Avisos (${an.length})</button>
   </div>`;
-  const byTerm={};
-  cs.forEach(c=>{if(!byTerm[c.term])byTerm[c.term]=[];byTerm[c.term].push(c)});
-  const conteudosHtml=`<div id="cont-tab" class="tab-panel active">${Object.keys(byTerm).length?Object.keys(byTerm).map(t=>`<div style="margin-bottom:16px"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">${esc(t)}</strong><div class="announcement-list" style="margin-top:8px">${byTerm[t].map(c=>`<div class="list-row"><div class="row-main"><strong>${esc(c.title)}</strong><small>${esc(c.description)}</small></div><div style="display:flex;gap:6px"><button class="btn btn-secondary" onclick="contentModal('${c.id}')">Estudar</button>${AlunoUI.favoriteButton(c.id)}</div></div>`).join('')}</div></div>`).join(''):'<div class="empty">Nenhum conteúdo para esta disciplina.</div>'}</div>`;
-  const materiaisHtml=`<div id="mat-tab" class="tab-panel">${mats.length?`<div class="announcement-list">${mats.map(m=>{const c=db.contents.find(x=>x.id===m.contentId);return `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase()==='pdf'?'pdf':m.type.toLowerCase()==='resumo'?'resumo':m.type.toLowerCase()==='apresentação'||m.type.toLowerCase()==='slide'?'slide':m.type.toLowerCase()==='vídeo'?'video':'texto'}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)} ${c?'• '+esc(c.title):''}</small></div><span class="go" aria-hidden="true">↗</span></div>`}).join('')}</div>`:'<div class="empty">Nenhum material complementar associado ainda.</div>'}</div>`;
-  const exerciciosHtml=`<div id="ex-tab" class="tab-panel">${es.length?`<div class="announcement-list">${es.map(e=>`<div class="list-row"><div class="row-main"><strong>${esc(e.question.length>80?e.question.slice(0,80)+'…':e.question)}</strong><small>Alternativa correta: ${['A','B','C','D'][e.answer]} ${Progress.get()[e.id]?.done?'• Concluído':''}</small></div><a class="btn btn-secondary" href="exercicios.html">Resolver</a></div>`).join('')}</div>`:'<div class="empty">Nenhum exercício cadastrado ainda.</div>'}</div>`;
-  const avisosHtml=`<div id="av-tab" class="tab-panel">${an.length?`<div class="announcement-list">${an.map(a=>`<div class="list-row"><span class="dot dot-orange" aria-hidden="true"></span><div class="row-main"><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small><div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div></div></div>`).join('')}</div>`:'<div class="empty">Nenhum aviso para esta disciplina.</div>'}</div>`;
-  modal(esc(s.name),`<p class="small-muted">${esc(s.teacher)}</p>${tabs}${conteudosHtml}${materiaisHtml}${exerciciosHtml}${avisosHtml}`);
-}
-function tab(e,id){document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-selected','false')});e.target.classList.add('active');e.target.setAttribute('aria-selected','true');document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function contentModal(id){const c=db.contents.find(x=>x.id===id);modal(esc(c.title),`<div class="small-muted" style="margin-bottom:10px">${esc(subj(db,c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())">Fechar</button><a class="btn btn-primary" href="exercicios.html">Praticar →</a></div>`)}
-render();
-</script></body></html>
+        const byTerm = {};
+        cs.forEach((c) => {
+          if (!byTerm[c.term]) byTerm[c.term] = [];
+          byTerm[c.term].push(c);
+        });
+        const conteudosHtml = `<div id="cont-tab" class="tab-panel active">${
+          Object.keys(byTerm).length
+            ? Object.keys(byTerm)
+                .map(
+                  (t) =>
+                    `<div style="margin-bottom:16px"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">${esc(t)}</strong><div class="announcement-list" style="margin-top:8px">${byTerm[t].map((c) => `<div class="list-row"><div class="row-main"><strong>${esc(c.title)}</strong><small>${esc(c.description)}</small></div><div style="display:flex;gap:6px"><button class="btn btn-secondary" onclick="contentModal('${c.id}')">Estudar</button>${AlunoUI.favoriteButton(c.id)}</div></div>`).join("")}</div></div>`
+                )
+                .join("")
+            : '<div class="empty">Nenhum conteúdo para esta disciplina.</div>'
+        }</div>`;
+        const materiaisHtml = `<div id="mat-tab" class="tab-panel">${
+          mats.length
+            ? `<div class="announcement-list">${mats
+                .map((m) => {
+                  const c = db.contents.find((x) => x.id === m.contentId);
+                  return `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase() === "pdf" ? "pdf" : m.type.toLowerCase() === "resumo" ? "resumo" : m.type.toLowerCase() === "apresentação" || m.type.toLowerCase() === "slide" ? "slide" : m.type.toLowerCase() === "vídeo" ? "video" : "texto"}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)} ${c ? "• " + esc(c.title) : ""}</small></div><span class="go" aria-hidden="true">↗</span></div>`;
+                })
+                .join("")}</div>`
+            : '<div class="empty">Nenhum material complementar associado ainda.</div>'
+        }</div>`;
+        const exerciciosHtml = `<div id="ex-tab" class="tab-panel">${es.length ? `<div class="announcement-list">${es.map((e) => `<div class="list-row"><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>Alternativa correta: ${["A", "B", "C", "D"][e.answer]} ${Progress.get()[e.id]?.done ? "• Concluído" : ""}</small></div><a class="btn btn-secondary" href="exercicios.html">Resolver</a></div>`).join("")}</div>` : '<div class="empty">Nenhum exercício cadastrado ainda.</div>'}</div>`;
+        const avisosHtml = `<div id="av-tab" class="tab-panel">${an.length ? `<div class="announcement-list">${an.map((a) => `<div class="list-row"><span class="dot dot-orange" aria-hidden="true"></span><div class="row-main"><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small><div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div></div></div>`).join("")}</div>` : '<div class="empty">Nenhum aviso para esta disciplina.</div>'}</div>`;
+        modal(
+          esc(s.name),
+          `<p class="small-muted">${esc(s.teacher)}</p>${tabs}${conteudosHtml}${materiaisHtml}${exerciciosHtml}${avisosHtml}`
+        );
+      }
+      function tab(e, id) {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        e.target.classList.add("active");
+        e.target.setAttribute("aria-selected", "true");
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+      function contentModal(id) {
+        const c = db.contents.find((x) => x.id === id);
+        modal(
+          esc(c.title),
+          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())">Fechar</button><a class="btn btn-primary" href="exercicios.html">Praticar →</a></div>`
+        );
+      }
+      render();
+    </script>
+  </body>
+</html>

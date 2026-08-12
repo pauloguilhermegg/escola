@@ -1,28 +1,51 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avisos — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script src="../js/exercises.js"></script><script src="../js/aluno.js"></script><script>
-const user=Auth.requireRole('aluno');
-const db=Store.get();
-let currentSubject='Todos';
-const subjects=['Todos',...db.subjects.map(s=>s.id)];
-function render(){
-  let list=db.announcements;
-  if(currentSubject!=='Todos')list=list.filter(a=>a.subjectId===currentSubject);
-  const selector=`<div class="toolbar">
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Avisos — Ponte do Saber</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/modal-fix.css" />
+  </head>
+  <body>
+    <script src="../js/data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/exercises.js"></script>
+    <script src="../js/aluno.js"></script>
+    <script>
+      const user = Auth.requireRole("aluno");
+      const db = Store.get();
+      let currentSubject = "Todos";
+      const subjects = ["Todos", ...db.subjects.map((s) => s.id)];
+      function render() {
+        let list = db.announcements;
+        if (currentSubject !== "Todos") list = list.filter((a) => a.subjectId === currentSubject);
+        const selector = `<div class="toolbar">
     <select class="field" style="max-width:260px" onchange="currentSubject=this.value;render()" aria-label="Filtrar avisos por disciplina">
-      ${subjects.map(sid=>`<option value="${sid}" ${sid===currentSubject?'selected':''}>${sid==='Todos'?'Todas as disciplinas':esc(subj(db,sid).name)}</option>`).join('')}
+      ${subjects.map((sid) => `<option value="${sid}" ${sid === currentSubject ? "selected" : ""}>${sid === "Todos" ? "Todas as disciplinas" : esc(subj(db, sid).name)}</option>`).join("")}
     </select>
   </div>`;
-  const items=list.length?`<div class="announcement-list" role="list">
-    ${list.map((a,i)=>`<div class="list-row" role="listitem">
+        const items = list.length
+          ? `<div class="announcement-list" role="list">
+    ${list
+      .map(
+        (a, i) => `<div class="list-row" role="listitem">
       <span class="dot dot-orange" aria-hidden="true"></span>
       <div class="row-main">
         <strong>${esc(a.title)}</strong>
-        <small>${esc(subj(db,a.subjectId).name)} • ${esc(a.date)}</small>
+        <small>${esc(subj(db, a.subjectId).name)} • ${esc(a.date)}</small>
         <div style="color:#627b8d;font-size:12px;margin-top:5px;line-height:1.6">${esc(a.text)}</div>
       </div>
-      <span class="chip">${i===0?'Novo':'Anterior'}</span>
-    </div>`).join('')}
-  </div>`:`<div class="empty">Nenhum aviso para este filtro. Volte novamente mais tarde!</div>`;
-  const content=`<div class="page-title">
+      <span class="chip">${i === 0 ? "Novo" : "Anterior"}</span>
+    </div>`
+      )
+      .join("")}
+  </div>`
+          : `<div class="empty">Nenhum aviso para este filtro. Volte novamente mais tarde!</div>`;
+        const content = `<div class="page-title">
     <div>
       <h1>Avisos 🔔</h1>
       <p>Comunicados dos professores sobre prazos, listas e novidades.</p>
@@ -34,7 +57,9 @@ function render(){
     <div class="panel-head"><h2>Todos os avisos</h2><span class="chip orange">Em ordem recente</span></div>
     ${items}
   </section>`;
-  document.body.innerHTML=AlunoUI.layout(user,content,'avisos-aluno');
-}
-render();
-</script></body></html>
+        document.body.innerHTML = AlunoUI.layout(user, content, "avisos-aluno");
+      }
+      render();
+    </script>
+  </body>
+</html>

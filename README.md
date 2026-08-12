@@ -43,6 +43,7 @@ Um aluno que teve dificuldade em determinado conteúdo durante o trimestre, rece
 Desigualdade educacional não aparece apenas na existência (ou não) de uma escola física. Fatores como **renda, acesso à internet, materiais de estudo, acompanhamento e oportunidades complementares** influenciam a aprendizagem.
 
 O Ponte do Saber propõe uma ferramenta digital simples com esses princípios:
+
 - 🔎 acessibilidade
 - 👆 simplicidade
 - ☁️ baixo consumo de internet (Materiais Leves)
@@ -57,12 +58,12 @@ O sistema **não promete resolver completamente a desigualdade educacional**. El
 
 ## Tecnologias
 
-| Camada | Tecnologia |
-|---|---|
-| Estrutura | **HTML5** semântico |
-| Estilo | **CSS3** puro (mobile-first / responsivo) |
-| Interatividade | **JavaScript puro** (ES6+) |
-| Persistência (MVP) | `localStorage` do navegador |
+| Camada             | Tecnologia                                |
+| ------------------ | ----------------------------------------- |
+| Estrutura          | **HTML5** semântico                       |
+| Estilo             | **CSS3** puro (mobile-first / responsivo) |
+| Interatividade     | **JavaScript puro** (ES6+)                |
+| Persistência (MVP) | `localStorage` do navegador               |
 
 Nenhum framework é obrigatório. A aplicação funciona diretamente no navegador.
 
@@ -116,24 +117,29 @@ A arquitetura foi organizada para que **substituir o `localStorage` por Firebase
 ## Como executar
 
 ### Opção 1 — Simples (direto no navegador)
+
 Basta abrir o arquivo `index.html` em qualquer navegador moderno.
 
-> 💡 Em alguns navegadores, abrir por `file://` já funciona 100% para um MVP escolar.
+> 💡 Em alguns navegadores, abrir por `file://` já funciona 100% para um M.G.B escolar.
 
 ### Opção 2 — Servidor local simples (recomendado)
+
 Qualquer servidor estático resolve. Exemplos:
 
 **Python 3:**
+
 ```bash
 python -m http.server 4173
 ```
 
 **Node (com `npx`):**
+
 ```bash
 npx serve -l 4173 .
 ```
 
 **PHP:**
+
 ```bash
 php -S localhost:4173
 ```
@@ -146,11 +152,11 @@ Depois acesse: `http://localhost:4173`
 
 Como é um protótipo escolar, **não há autenticação de segurança real** — as senhas são apenas demonstrativas.
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| 🧑‍🎓 Aluno | `aluno@pontedosaber.com` | `123456` |
-| 👩‍🏫 Professor | `professor@pontedosaber.com` | `123456` |
-| 🛡 Administrador | `admin@pontedosaber.com` | `123456` |
+| Perfil           | E-mail                       | Senha    |
+| ---------------- | ---------------------------- | -------- |
+| 🧑‍🎓 Aluno         | `aluno@pontedosaber.com`     | `123456` |
+| 👩‍🏫 Professor     | `professor@pontedosaber.com` | `123456` |
+| 🛡 Administrador | `admin@pontedosaber.com`     | `123456` |
 
 ---
 
@@ -184,6 +190,7 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 ## Recursos implementados
 
 ### Público (Landing / index.html)
+
 - Logo + menu + botões **Entrar / Criar conta**.
 - Hero principal com mensagem social e visual do dashboard simulado.
 - Como funciona (3 etapas: Professor compartilha → Aluno acessa → Aluno pratica).
@@ -193,40 +200,43 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 
 ### 3 perfis distintos
 
-| Recurso | Aluno | Professor | Admin |
-|---|---|---|---|
-| Dashboard inicial | ✅ | ✅ | ✅ |
-| Visualizar disciplinas | ✅ | — | — |
-| Abrir disciplina com abas (Conteúdos / Materiais / Exercícios / Avisos) | ✅ | — | — |
-| Central de avisos 🔔 | ✅ | — | — |
-| Seletor de trimestre | ✅ | — | — |
-| Materiais leves (☁️ baixo consumo) | ✅ | — | — |
-| Exercícios com feedback e explicação | ✅ | — | — |
-| Progresso geral e por disciplina | ✅ | — | — |
-| Favoritos | ✅ | — | — |
-| Busca global | ✅ | — | — |
-| Radar do Futuro (oportunidades) | ✅ | — | — |
-| Publicar / editar / remover conteúdos | — | ✅ | — |
-| Criar / remover exercícios | — | ✅ | — |
-| Criar / remover avisos | — | ✅ | — |
-| Conteúdo aparece automaticamente para aluno | — | ✅ (fluxo) | — |
-| Visão estatísticas gerais / reset demo | — | — | ✅ |
-| Gestão de usuários e conteúdos (visão) | — | — | ✅ |
+| Recurso                                                                 | Aluno | Professor  | Admin |
+| ----------------------------------------------------------------------- | ----- | ---------- | ----- |
+| Dashboard inicial                                                       | ✅    | ✅         | ✅    |
+| Visualizar disciplinas                                                  | ✅    | —          | —     |
+| Abrir disciplina com abas (Conteúdos / Materiais / Exercícios / Avisos) | ✅    | —          | —     |
+| Central de avisos 🔔                                                    | ✅    | —          | —     |
+| Seletor de trimestre                                                    | ✅    | —          | —     |
+| Materiais leves (☁️ baixo consumo)                                      | ✅    | —          | —     |
+| Exercícios com feedback e explicação                                    | ✅    | —          | —     |
+| Progresso geral e por disciplina                                        | ✅    | —          | —     |
+| Favoritos                                                               | ✅    | —          | —     |
+| Busca global                                                            | ✅    | —          | —     |
+| Radar do Futuro (oportunidades)                                         | ✅    | —          | —     |
+| Publicar / editar / remover conteúdos                                   | —     | ✅         | —     |
+| Criar / remover exercícios                                              | —     | ✅         | —     |
+| Criar / remover avisos                                                  | —     | ✅         | —     |
+| Conteúdo aparece automaticamente para aluno                             | —     | ✅ (fluxo) | —     |
+| Visão estatísticas gerais / reset demo                                  | —     | —          | ✅    |
+| Gestão de usuários e conteúdos (visão)                                  | —     | —          | ✅    |
 
 ---
 
 ## Persistência simulada (localStorage)
 
-O protótipo usa o `localStorage` do navegador para simular um banco de dados. Isso dispensa servidor e backend no MVP escolar.
+O protótipo usa o `localStorage` do navegador para simular um banco de dados. Isso dispensa servidor e backend no M.G.B escolar.
 
 ### Chaves utilizadas
+
 - `ponteDoSaberDB` → banco completo (seed + conteúdos/exercícios criados pelo professor).
 - `ponteSession` → sessão do usuário logado (id, nome, e-mail, perfil).
 - `ponteProgress` → respostas e progresso dos exercícios do aluno.
 - `ponteFavorites` → lista de IDs dos conteúdos/materiais salvos como favoritos.
 
 ### Camada Store (js/storage.js)
+
 Todos os acessos passam por métodos reutilizáveis:
+
 - `Store.init()` — cria o banco caso não exista (a partir do `SEED_DATA`).
 - `Store.get()` — retorna o banco completo.
 - `Store.set(db)` — persiste o banco modificado.
@@ -242,15 +252,16 @@ Todos os acessos passam por métodos reutilizáveis:
 A intenção é **não criar uma aplicação descartável**. A estrutura permite substituir o `localStorage` por backend real sem reescrever a interface:
 
 ### Evoluções possíveis (futuro)
-| Camada atual | Substituir por |
-|---|---|
-| `localStorage` (Store.get/set) | **Firebase** / **Supabase** / **API REST** / **PostgreSQL** |
-| `Auth.login()` inline | **Firebase Auth**, **Supabase Auth**, **JWT** com refresh token |
-| Senhas `123456` | Hash com **bcrypt** / **argon2** no backend |
-| Arquivos (PDF, vídeo) | **Storage** (S3, Firebase Storage, Cloudflare R2) + CDN |
-| Favoritos / progresso | Tabelas / collections reais por usuário |
-| Notas e acompanhamento | Modelo relacional (Turmas, Matrículas, Tentativas, Resultados) |
-| Painel do professor | Analytics reais por turma, agregados, sem expor dados pessoais |
+
+| Camada atual                   | Substituir por                                                  |
+| ------------------------------ | --------------------------------------------------------------- |
+| `localStorage` (Store.get/set) | **Firebase** / **Supabase** / **API REST** / **PostgreSQL**     |
+| `Auth.login()` inline          | **Firebase Auth**, **Supabase Auth**, **JWT** com refresh token |
+| Senhas `123456`                | Hash com **bcrypt** / **argon2** no backend                     |
+| Arquivos (PDF, vídeo)          | **Storage** (S3, Firebase Storage, Cloudflare R2) + CDN         |
+| Favoritos / progresso          | Tabelas / collections reais por usuário                         |
+| Notas e acompanhamento         | Modelo relacional (Turmas, Matrículas, Tentativas, Resultados)  |
+| Painel do professor            | Analytics reais por turma, agregados, sem expor dados pessoais  |
 
 > Regra de arquitetura seguida no MVP: a camada de **UI nunca grava diretamente no `localStorage`**. Ela sempre passa por `Store`, `Auth`, `Progress` ou `Favorites`.
 
@@ -259,6 +270,7 @@ A intenção é **não criar uma aplicação descartável**. A estrutura permite
 ## Acessibilidade e ética
 
 Boas práticas aplicadas:
+
 - ✅ **HTML semântico** (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`).
 - ✅ **Hierarquia de títulos** consistente (`h1` → `h2` → `h3`).
 - ✅ **Foco visível** com `:focus-visible` azul em links, botões, campos e tabs.
@@ -275,12 +287,14 @@ Boas práticas aplicadas:
 
 **NÃO UTILIZE INFORMAÇÕES PESSOAIS REAIS NESTE PROTÓTIPO.**
 
-No MVP escolar:
+No M.G.B escolar:
+
 - Todas as contas e conteúdos são **fictícios/demonstrativos**.
 - Nenhum dado é enviado pela internet — tudo fica apenas no navegador de quem abrir a página.
 - O protótipo **não coleta** e-mail real, nome real, telefone, documentos ou qualquer dado sensível.
 
 ### Em uma versão real, seriam obrigatórios:
+
 1. 🔐 **Autenticação segura** (hash de senha + 2FA + recuperação de conta).
 2. 🗄 **Banco de dados** protegido (acesso mínimo, backups criptografados, logs de auditoria).
 3. 🛡 **Proteção de dados pessoais** (anonimização quando possível, minimização de dados).
