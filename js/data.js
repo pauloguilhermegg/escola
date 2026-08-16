@@ -2,7 +2,7 @@ const SEED_DATA = {
   users: [
     {
       id: "u1",
-      name: "Paulo Guilherme",
+      name: "Paulo",
       email: "aluno@pontedosaber.com",
       password: "123456",
       role: "aluno",

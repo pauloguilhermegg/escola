@@ -109,6 +109,129 @@ ${summary}
   ${progressBar}
 </div>`;
       document.body.innerHTML = AlunoUI.layout(user, content, "inicio");
+
+      // Primeiro acesso do aluno: personalização do nome.
+      // A definição fica persistida no banco simulado (localStorage) e na sessão.
+      function showStudentOnboarding() {
+        const dbNow = Store.get();
+        const currentUser = dbNow.users.find((u) => u.id === user.id);
+        if (!currentUser || currentUser.role !== "aluno" || currentUser.onboardingCompleted) return;
+
+        const overlay = document.createElement("div");
+        overlay.className = "onboarding-backdrop";
+        overlay.id = "studentOnboarding";
+        overlay.innerHTML = `
+          <section class="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" aria-describedby="onboardingDescription">
+            <button class="onboarding-close" type="button" aria-label="Fechar" title="Fechar" id="onboardingClose">×</button>
+            <div class="onboarding-icon" aria-hidden="true">🎓</div>
+            <span class="onboarding-eyebrow">Primeiro acesso</span>
+            <h2 id="onboardingTitle">Como podemos chamar você?</h2>
+            <p id="onboardingDescription">
+              Personalize sua experiência no Ponte do Saber. Seu nome aparecerá apenas nas áreas do seu perfil.
+            </p>
+            <form id="onboardingForm" class="onboarding-form">
+              <label for="studentName">Seu nome</label>
+              <input
+                id="studentName"
+                name="studentName"
+                type="text"
+                maxlength="60"
+                autocomplete="given-name"
+                placeholder="Digite seu nome"
+                value="${esc(currentUser.name || "")}"
+                required
+              />
+              <small id="onboardingHint">Você poderá continuar usando o protótipo normalmente depois disso.</small>
+              <div class="onboarding-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Continuar →</button>
+              </div>
+              <p class="onboarding-error" id="onboardingError" role="alert" aria-live="polite"></p>
+            </form>
+          </section>
+        `;
+        document.body.appendChild(overlay);
+        document.body.classList.add("modal-open");
+
+        const input = overlay.querySelector("#studentName");
+        const form = overlay.querySelector("#onboardingForm");
+        const closeBtn = overlay.querySelector("#onboardingClose");
+        const error = overlay.querySelector("#onboardingError");
+
+        // O cadastro inicial faz parte do fluxo de primeiro acesso.
+        // Portanto, fechar sem informar um nome não remove o modal.
+        const focusInput = () => {
+          window.setTimeout(() => {
+            input.focus();
+            input.select();
+          }, 80);
+        };
+        focusInput();
+
+        function closeAttempt() {
+          error.textContent = "Digite seu nome para continuar.";
+          input.focus();
+        }
+
+        closeBtn.addEventListener("click", closeAttempt);
+
+        overlay.addEventListener("click", (event) => {
+          if (event.target === overlay) closeAttempt();
+        });
+
+        document.addEventListener("keydown", function onboardingKeydown(event) {
+          if (!document.getElementById("studentOnboarding")) {
+            document.removeEventListener("keydown", onboardingKeydown);
+            return;
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeAttempt();
+          }
+        });
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = input.value.trim().replace(/\s+/g, " ");
+
+          if (name.length < 2) {
+            error.textContent = "Digite pelo menos 2 caracteres.";
+            input.focus();
+            return;
+          }
+
+          if (!/[A-Za-zÀ-ÿ]/.test(name)) {
+            error.textContent = "Use um nome com letras.";
+            input.focus();
+            return;
+          }
+
+          const db = Store.get();
+          const savedUser = db.users.find((u) => u.id === user.id);
+          if (!savedUser) {
+            error.textContent = "Não foi possível salvar seu nome. Recarregue a página e tente novamente.";
+            return;
+          }
+
+          savedUser.name = name;
+          savedUser.onboardingCompleted = true;
+          Store.set(db);
+          Store.setSession(savedUser);
+
+          const firstNameTarget = document.querySelector(".page-title h1");
+          if (firstNameTarget) {
+            firstNameTarget.innerHTML = `Olá, ${esc(name.split(" ")[0])} 👋`;
+          }
+
+          overlay.classList.add("closing");
+          window.setTimeout(() => {
+            overlay.remove();
+            document.body.classList.remove("modal-open");
+            toast(`Prazer, ${name.split(" ")[0]}! Seu perfil foi atualizado.`);
+          }, 180);
+        });
+      }
+
+      showStudentOnboarding();
       function searchAll(q) {
         const box = document.getElementById("searchResults");
         if (!q.trim()) {
