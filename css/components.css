@@ -290,3 +290,543 @@ body.modal-open {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Mobile UX hardening — Ponte do Saber
+   Objetivo: manter a experiência desktop intacta e adaptar a navegação
+   para telas pequenas, especialmente 320–430px.
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app-shell,
+  .app-body,
+  .main {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-header {
+    min-width: 0;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .app-header .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .app-header .brand > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-header > div:last-child {
+    min-width: 0;
+    gap: 6px !important;
+  }
+
+  .app-header > div:last-child > div {
+    min-width: 0;
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-header .btn {
+    min-height: 42px;
+  }
+
+  .main {
+    width: 100%;
+    padding: 18px 14px 28px;
+  }
+
+  .page-title {
+    width: 100%;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+
+  .page-title > div:first-child {
+    min-width: 0;
+  }
+
+  .page-title h1 {
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .page-title p {
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .page-title > .btn,
+  .page-title > div:last-child .btn {
+    width: 100%;
+  }
+
+  .cards,
+  .dashboard-grid,
+  .grid-2,
+  .feature-grid,
+  .steps,
+  .metrics {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .dashboard-grid {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .panel {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .panel-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .panel-head h2 {
+    font-size: 16px;
+    line-height: 1.25;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .panel-head > * {
+    min-width: 0;
+  }
+
+  .feature-card,
+  .step-card {
+    min-width: 0;
+    padding: 17px;
+    border-radius: 16px;
+  }
+
+  .feature-card h3,
+  .step-card h3 {
+    font-size: 17px;
+  }
+
+  .feature-card p,
+  .step-card p {
+    overflow-wrap: anywhere;
+  }
+
+  .list-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .list-row .row-main {
+    min-width: 0;
+    flex: 1 1 180px;
+    overflow-wrap: anywhere;
+  }
+
+  .list-row .row-main strong,
+  .list-row .row-main small {
+    overflow-wrap: anywhere;
+  }
+
+  .list-row > .btn,
+  .list-row > a.btn,
+  .list-row > button {
+    width: 100%;
+  }
+
+  .tag-row {
+    align-items: flex-start;
+  }
+
+  .chip {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .toolbar > *,
+  .toolbar .search,
+  .toolbar select,
+  .toolbar input {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .term-selector {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .term-selector::-webkit-scrollbar {
+    display: none;
+  }
+
+  .term-selector button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+
+  .tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+
+  .material-link {
+    min-width: 0;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .material-link .ml-txt {
+    min-width: 0;
+  }
+
+  .material-link strong,
+  .material-link small {
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table {
+    min-width: 650px;
+  }
+
+  .app-sidebar-toggle {
+    min-height: 42px;
+    min-width: 42px;
+  }
+
+  .sidebar.mobile-open {
+    top: 66px;
+    padding: 14px;
+    box-shadow: 0 22px 50px rgba(21, 50, 74, .14);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar a,
+  .sidebar button {
+    min-height: 46px;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .auth-page {
+    min-height: 100svh;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    place-items: center;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  .auth-card h1 {
+    font-size: 26px;
+  }
+
+  .auth-form .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .demo-box {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 620px) {
+  .site-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .site-header .brand {
+    min-width: 0;
+  }
+
+  .site-header .brand > span:last-child {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+  }
+
+  .header-actions .btn {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  .header-actions .btn-primary {
+    display: inline-flex;
+  }
+
+  .shell {
+    width: min(100% - 24px, 1160px);
+  }
+
+  .hero {
+    gap: 28px;
+    padding-top: 42px;
+    padding-bottom: 48px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 11vw, 44px);
+    line-height: 1.02;
+  }
+
+  .hero p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hero-actions,
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .hero-card {
+    transform: none;
+    border-radius: 20px;
+  }
+
+  .mini-dashboard {
+    padding: 15px;
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .section-heading {
+    margin-bottom: 20px;
+  }
+
+  .section-heading h2,
+  .about-grid h2,
+  .impact-box h2,
+  .cta h2 {
+    font-size: 30px;
+  }
+
+  .impact-box,
+  .about-grid {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .impact-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .impact-stats strong {
+    font-size: 23px;
+  }
+
+  .cta {
+    padding: 4px 0;
+  }
+
+  .cta .btn {
+    width: 100%;
+  }
+
+  .app-header {
+    height: auto;
+    min-height: 62px;
+    padding: 10px 10px;
+    position: sticky;
+  }
+
+  .app-header .brand > span:last-child {
+    font-size: 13px;
+  }
+
+  .app-header .app-sidebar-toggle {
+    order: -1;
+  }
+
+  .app-header > div:last-child > div {
+    display: none;
+  }
+
+  .app-header .btn-secondary {
+    padding-inline: 11px;
+  }
+
+  .main {
+    padding: 16px 12px 30px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .stat-card strong {
+    font-size: 25px;
+  }
+
+  .quiz {
+    gap: 10px;
+  }
+
+  .question {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .question h3 {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .option {
+    min-height: 46px;
+    align-items: flex-start;
+    padding: 11px 10px;
+  }
+
+  .option input[type="radio"],
+  .option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex: 0 0 auto;
+  }
+
+  .progress-bar {
+    height: 9px;
+  }
+
+  .table {
+    font-size: 12px;
+  }
+
+  .site-footer {
+    padding-bottom: max(30px, calc(30px + env(safe-area-inset-bottom)));
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footer-note {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .brand > span:last-child {
+    display: none;
+  }
+
+  .main {
+    padding-inline: 10px;
+  }
+
+  .page-title h1 {
+    font-size: 24px;
+  }
+
+  .panel,
+  .feature-card,
+  .step-card {
+    border-radius: 14px;
+  }
+
+  .auth-card {
+    padding: 18px 14px;
+  }
+
+  .auth-card h1 {
+    font-size: 24px;
+  }
+
+  .impact-stats {
+    grid-template-columns: 1fr;
+  }
+}
