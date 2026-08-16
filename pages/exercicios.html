@@ -18,7 +18,22 @@
     <script>
       const user = Auth.requireRole("aluno");
       const db = Store.get();
-      let currentSubject = "Todos";
+      const params = new URLSearchParams(window.location.search);
+      const requestedExerciseId = params.get("exercise");
+      const requestedSubjectId = params.get("subject");
+      const requestedExercise = requestedExerciseId
+        ? db.exercises.find((e) => e.id === requestedExerciseId)
+        : null;
+
+      // Quando a navegação vier de uma disciplina/atividade específica,
+      // o filtro é definido pelo próprio exercício, e não pelo primeiro
+      // item da lista. Assim, cada botão "Resolver" abre a questão correta.
+      let currentSubject = requestedExercise
+        ? requestedExercise.subjectId
+        : requestedSubjectId && db.subjects.some((s) => s.id === requestedSubjectId)
+          ? requestedSubjectId
+          : "Todos";
+
       const subjects = ["Todos", ...db.subjects.map((s) => s.id)];
       function progressOverview() {
         const p = Progress.get();
@@ -32,13 +47,24 @@
     <div class="metric"><strong>${done}</strong><small>Respondidos</small></div>
     <div class="metric"><strong>${correct}</strong><small>Corretos</small></div>
   </div>
-  <div style="margin-top:18px"><div class="panel-head" style="margin-bottom:8px"><span style="font-size:12px;font-weight:800">Progresso geral</span><b>${Math.round((done / total) * 100)}%</b></div><div class="progress-bar" role="progressbar" aria-valuenow="${Math.round((done / total) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round((done / total) * 100)}%"></span></div></div>
+  <div style="margin-top:18px"><div class="panel-head" style="margin-bottom:8px"><span style="font-size:12px;font-weight:800">Progresso geral</span><b>${total ? Math.round((done / total) * 100) : 0}%</b></div><div class="progress-bar" role="progressbar" aria-valuenow="${total ? Math.round((done / total) * 100) : 0}" aria-valuemin="0" aria-valuemax="100"><span style="width:${total ? Math.round((done / total) * 100) : 0}%"></span></div></div>
 </section>`;
       }
       function render() {
         let exercises = db.exercises;
-        if (currentSubject !== "Todos")
+        if (currentSubject !== "Todos") {
           exercises = exercises.filter((e) => e.subjectId === currentSubject);
+        }
+
+        // Se a navegação veio de um exercício específico, coloca esse
+        // exercício em primeiro lugar e mantém os demais da mesma disciplina
+        // disponíveis para estudo.
+        if (requestedExerciseId) {
+          exercises = [
+            ...exercises.filter((e) => e.id === requestedExerciseId),
+            ...exercises.filter((e) => e.id !== requestedExerciseId),
+          ];
+        }
         const selector = `<div class="toolbar">
     <select class="field" style="max-width:260px" onchange="currentSubject=this.value;render()" aria-label="Filtrar por disciplina">
       ${subjects.map((sid) => `<option value="${sid}" ${sid === currentSubject ? "selected" : ""}>${sid === "Todos" ? "Todas as disciplinas" : esc(subj(db, sid).name)}</option>`).join("")}
@@ -48,7 +74,7 @@
           .map((e, i) => {
             const p = Progress.get()[e.id] || {};
             const qnum = db.exercises.findIndex((x) => x.id === e.id) + 1;
-            return `<div class="question" id="q-${e.id}">
+            return `<div class="question${requestedExerciseId === e.id ? " exercise-focused-inline" : ""}" id="q-${e.id}" style="${requestedExerciseId === e.id ? "outline:3px solid rgba(37,99,235,.18);box-shadow:0 12px 30px rgba(30,74,113,.12);border-radius:16px;scroll-margin-top:90px;" : ""}">
     <div class="tag-row" style="margin-bottom:10px">
       <span class="chip">${esc(subj(db, e.subjectId).name)}</span>
       ${p.done ? `<span class="chip ${p.correct ? "" : "orange"}">${p.correct ? "Correto ✓" : "Tentado"}</span>` : ""}
@@ -76,6 +102,17 @@
   ${selector}
   ${totalEx ? `<section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Pratique</h2><span class="badge">${totalEx}</span></div><div class="quiz">${list}</div></section>` : `<div class="empty">Nenhum exercício para este filtro.</div>`}`;
         document.body.innerHTML = AlunoUI.layout(user, content, "exercicios");
+
+        // Destaca e leva o usuário diretamente ao exercício solicitado.
+        if (requestedExerciseId) {
+          const target = document.getElementById("q-" + requestedExerciseId);
+          if (target) {
+            target.classList.add("exercise-focused");
+            requestAnimationFrame(() => {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+          }
+        }
       }
       function answerQuestion(id, correctIndex) {
         const picked = document.querySelector('input[name="q' + id + '"]:checked');

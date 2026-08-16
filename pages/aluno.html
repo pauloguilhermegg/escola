@@ -52,7 +52,7 @@
       <strong>${esc(e.question.length > 72 ? e.question.slice(0, 72) + "…" : e.question)}</strong>
       <small>${esc(subj(db, e.subjectId).name)}</small>
     </div>
-    <a class="btn btn-secondary" href="exercicios.html" aria-label="Resolver exercício ${i + 1}">→</a>
+    <a class="btn btn-secondary" href="exercicios.html?exercise=${encodeURIComponent(e.id)}" aria-label="Resolver exercício ${i + 1}">→</a>
   </div>`;
     })
     .join("")}
@@ -142,7 +142,7 @@ ${summary}
             ),
             ...es.map(
               (e) =>
-                `<div class="list-row"><span class="chip orange">EXERCÍCIO</span><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${esc(subj(db, e.subjectId).name)}</small></div><a class="btn btn-secondary" href="exercicios.html">Resolver</a></div>`
+                `<div class="list-row"><span class="chip orange">EXERCÍCIO</span><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${esc(subj(db, e.subjectId).name)}</small></div><a class="btn btn-secondary" href="exercicios.html?exercise=${encodeURIComponent(e.id)}">Resolver</a></div>`
             ),
           ].join("") +
           (total
@@ -160,7 +160,7 @@ ${summary}
           : "";
         modal(
           esc(c.title),
-          `<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author || "Professor(a)")}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html">Praticar →</a></div>`
+          `<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author || "Professor(a)")}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}">Praticar →</a></div>`
         );
       }
     </script>

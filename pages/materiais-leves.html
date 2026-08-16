@@ -57,7 +57,7 @@
         const m = db.lightMaterials.find((x) => x.id === id);
         modal(
           esc(m.title),
-          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, m.subjectId).name)} • ${esc(m.term)} • ${esc(m.type)}</div><pre style="white-space:pre-wrap;font-family:inherit;color:#3f5668;font-size:15px;line-height:1.65;background:#f4f9fd;padding:16px 18px;border-radius:14px;border:1px solid var(--line);margin:0">${esc(m.body)}</pre><div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar para disciplinas</a><a class="btn btn-primary" href="exercicios.html">Praticar exercícios →</a></div>`
+          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, m.subjectId).name)} • ${esc(m.term)} • ${esc(m.type)}</div><pre style="white-space:pre-wrap;font-family:inherit;color:#3f5668;font-size:15px;line-height:1.65;background:#f4f9fd;padding:16px 18px;border-radius:14px;border:1px solid var(--line);margin:0">${esc(m.body)}</pre><div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar para disciplinas</a><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(m.subjectId)}">Praticar exercícios →</a></div>`
         );
       }
       renderLight();
