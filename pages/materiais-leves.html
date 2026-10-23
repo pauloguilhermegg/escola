@@ -46,7 +46,7 @@
         const plus = `<div class="demo-banner" style="margin-bottom:16px"><span aria-hidden="true">☁️</span> Conteúdos organizados para facilitar o estudo mesmo com conexão limitada. Priorizamos textos, resumos e exercícios — sem vídeos pesados nesta seção.</div>`;
         const selector = `<div class="toolbar"><div class="term-selector" role="tablist" aria-label="Filtrar por trimestre">${terms.map((t) => `<button role="tab" aria-selected="${t === currentTerm}" class="${t === currentTerm ? "active" : ""}" onclick="setTerm('${t}')">${t}</button>`).join("")}</div></div>`;
         const total = mats.length;
-        const content = `<div class="page-title"><div><h1>Materiais leves ☁️</h1><p>Conteúdos organizados para conexões lentas ou planos de dados pequenos.</p></div><span class="badge" aria-label="${total} materiais leves disponíveis">${total}</span></div>${plus}${selector}${mats ? `<div class="feature-grid">${cards}</div>` : `<div class="empty">Nenhum material leve para este trimestre.</div>`}`;
+        const content = `<div class="page-title"><div><h1>Materiais leves ☁️</h1><p>Conteúdos organizados para conexões lentas ou planos de dados pequenos.</p></div><span class="badge" aria-label="${total} materiais leves disponíveis">${total}</span></div>${plus}${selector}${mats.length ? `<div class="feature-grid">${cards}</div>` : `<div class="empty">Nenhum material leve para este trimestre.</div>`}`;
         document.body.innerHTML = AlunoUI.layout(user, content, "leves");
       }
       function setTerm(t) {
@@ -55,8 +55,9 @@
       }
       function openLight(id) {
         const m = db.lightMaterials.find((x) => x.id === id);
+        if (!m) { toast("Este material não está mais disponível."); return; }
         modal(
-          esc(m.title),
+          m.title,
           `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, m.subjectId).name)} • ${esc(m.term)} • ${esc(m.type)}</div><pre style="white-space:pre-wrap;font-family:inherit;color:#3f5668;font-size:15px;line-height:1.65;background:#f4f9fd;padding:16px 18px;border-radius:14px;border:1px solid var(--line);margin:0">${esc(m.body)}</pre><div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar para disciplinas</a><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(m.subjectId)}">Praticar exercícios →</a></div>`
         );
       }
