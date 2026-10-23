@@ -38,8 +38,9 @@
       function progressOverview() {
         const p = Progress.get();
         const total = db.exercises.length;
-        const done = Object.values(p).filter((x) => x && x.done).length;
-        const attempted = Object.values(p).filter((x) => x && x.attempted).length;
+        const currentProgress = db.exercises.map((exercise) => p[exercise.id]).filter(Boolean);
+        const done = currentProgress.filter((item) => item && item.done).length;
+        const attempted = currentProgress.filter((item) => item && item.attempted).length;
         return `<section class="panel">
   <div class="panel-head"><h2>Seu desempenho</h2><span class="chip">${done}/${total}</span></div>
   <div class="metrics">
