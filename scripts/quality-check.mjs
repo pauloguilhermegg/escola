@@ -313,6 +313,7 @@ assert.equal(Object.keys(learningEngine.Progress.get()).length, 0,
 
 const dashboardSource = fs.readFileSync(path.join(root, "js", "dashboard.js"), "utf8");
 const dashboardContext = {
+  URL,
   window: { location: { href: "https://ponte-do-saber.example/" }, clearTimeout() {}, setTimeout() {} },
   document: {}
 };
