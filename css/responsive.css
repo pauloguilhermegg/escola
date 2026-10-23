@@ -570,6 +570,24 @@ th {
     max-width: 100%;
   }
 
+  /* Opportunity cards contain long official-resource labels. The base button
+     style uses nowrap, so wrap these labels rather than widening the viewport. */
+  .feature-card .btn,
+  .opportunity-links .btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .demo-banner > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .material-link {
     align-items: flex-start;
     min-width: 0;
