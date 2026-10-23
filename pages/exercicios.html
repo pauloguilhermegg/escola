@@ -17,6 +17,10 @@
     <script src="../js/aluno.js"></script>
     <script>
       const user = Auth.requireRole("aluno");
+      if (!user) {
+        document.body.textContent = "Sessão de aluno necessária. Redirecionando para o login…";
+        throw new Error("Sessão de aluno necessária.");
+      }
       const db = Store.get();
       const params = new URLSearchParams(window.location.search);
       const requestedExerciseId = params.get("exercise");
