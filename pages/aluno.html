@@ -282,7 +282,7 @@ ${summary}
           ? `<div class="panel-head" style="margin-top:22px"><h2>Materiais</h2></div><div class="announcement-list">${mats.map((m) => `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase() === "pdf" ? "pdf" : m.type.toLowerCase() === "resumo" ? "resumo" : m.type.toLowerCase() === "apresentação" || m.type.toLowerCase() === "slide" ? "slide" : m.type.toLowerCase() === "vídeo" ? "video" : "texto"}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)}</small></div><span class="go" aria-hidden="true">↗</span></div>`).join("")}</div>`
           : "";
         modal(
-          esc(c.title),
+          c.title,
           `<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author || "Professor(a)")}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}">Praticar →</a></div>`
         );
       }
