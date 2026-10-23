@@ -174,8 +174,9 @@ function newContentFlow(db, author) {
 
     const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
-    db.contents.push({
-      id: createDemoRecordId("content", db.contents),
+    const nextDb = Store.clone(db);
+    nextDb.contents.push({
+      id: createDemoRecordId("content", nextDb.contents),
       subjectId,
       term,
       title,
@@ -185,7 +186,7 @@ function newContentFlow(db, author) {
       author: String(author && author.name || "Professor(a)").slice(0, 80),
       createdAt: new Date().toISOString()
     });
-    if (!persistProfessorChange(db, "Conteúdo publicado para a demonstração.")) {
+    if (!persistProfessorChange(nextDb, "Conteúdo publicado para a demonstração.")) {
       if (button) button.disabled = false;
     }
   });
@@ -225,8 +226,9 @@ function newExerciseFlow(db) {
 
     const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
-    db.exercises.push({
-      id: createDemoRecordId("exercise", db.exercises),
+    const nextDb = Store.clone(db);
+    nextDb.exercises.push({
+      id: createDemoRecordId("exercise", nextDb.exercises),
       subjectId,
       contentId: contentId || null,
       question,
@@ -235,7 +237,7 @@ function newExerciseFlow(db) {
       explanation,
       createdAt: new Date().toISOString()
     });
-    if (!persistProfessorChange(db, "Exercício criado e disponível na demonstração.")) {
+    if (!persistProfessorChange(nextDb, "Exercício criado e disponível na demonstração.")) {
       if (button) button.disabled = false;
     }
   });
@@ -263,15 +265,16 @@ function newNoticeFlow(db) {
     const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
     const now = new Date();
-    db.announcements.unshift({
-      id: createDemoRecordId("notice", db.announcements),
+    const nextDb = Store.clone(db);
+    nextDb.announcements.unshift({
+      id: createDemoRecordId("notice", nextDb.announcements),
       title,
       text: message,
       subjectId,
       date: now.toLocaleDateString("pt-BR"),
       createdAt: now.toISOString()
     });
-    if (!persistProfessorChange(db, "Aviso publicado para a demonstração.")) {
+    if (!persistProfessorChange(nextDb, "Aviso publicado para a demonstração.")) {
       if (button) button.disabled = false;
     }
   });
