@@ -14,6 +14,7 @@
     <script src="../js/auth.js"></script>
     <script>
       const user = Auth.requireRole("admin");
+      if (!user) throw new Error("Sessão de administrador necessária.");
       const db = Store.get();
       document.body.innerHTML = "";
       const adminLinks = [
