@@ -196,8 +196,46 @@ const fallbackStore = vm.runInNewContext(
 assert.equal(fallbackStore.get().subjects.length, seed.subjects.length,
   "The app should retain read access to demo data when local storage is blocked");
 
+
+const exerciseSource = fs.readFileSync(path.join(root, "js", "exercises.js"), "utf8");
+const learningContext = { window: { localStorage: makeMemoryStorage() } };
+const learningEngine = vm.runInNewContext(
+  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n;({ Store, Progress, Answer })",
+  learningContext,
+  { filename: "learning-behavior-check", timeout: 1000 }
+);
+const sampleExercise = seed.exercises[0];
+learningEngine.Store.setSession({
+  id: "retry-student",
+  role: "aluno",
+  name: "Retry Student",
+  email: "retry@example.test"
+});
+const wrongIndex = sampleExercise.answer === 0 ? 1 : 0;
+const wrongAttempt = learningEngine.Answer.submit(sampleExercise.id, wrongIndex, sampleExercise.answer);
+assert.equal(wrongAttempt.ok, false, "A wrong answer must not be marked correct");
+assert.equal(learningEngine.Progress.get()[sampleExercise.id].done, false,
+  "An incorrect answer must not count as completed");
+assert.equal(learningEngine.Progress.get()[sampleExercise.id].attempts, 1,
+  "The first answer attempt must be counted");
+const correctAttempt = learningEngine.Answer.submit(sampleExercise.id, sampleExercise.answer);
+assert.equal(correctAttempt.ok, true, "A correct retry must be accepted");
+assert.equal(learningEngine.Progress.get()[sampleExercise.id].done, true,
+  "A correct answer should complete the exercise");
+assert.equal(learningEngine.Progress.get()[sampleExercise.id].attempts, 2,
+  "The retry must increment the attempt count");
+learningEngine.Store.setSession({
+  id: "other-student",
+  role: "aluno",
+  name: "Other Student",
+  email: "other@example.test"
+});
+assert.equal(Object.keys(learningEngine.Progress.get()).length, 0,
+  "Another learner must not see this learner's exercise progress");
+
 console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
+console.log("Behavior checks passed: storage migration, profile isolation, blocked-storage fallback and exercise retries.");
 console.log("Local references, demo data, official source links, storage migration and per-profile isolation are valid.");
