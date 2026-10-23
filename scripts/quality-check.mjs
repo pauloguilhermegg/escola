@@ -56,6 +56,27 @@ for (const file of htmlFiles) {
   }
 }
 
+const responsiveCssPath = path.join(root, "css", "responsive.css");
+const responsiveCss = fs.readFileSync(responsiveCssPath, "utf8");
+for (const file of htmlFiles) {
+  const htmlPath = relative(file);
+  if (htmlPath === "pages/inicio.html") continue; // Deliberately minimal redirect shim.
+  const html = fs.readFileSync(file, "utf8");
+  const expectedHref = htmlPath === "index.html" ? 'href="css/responsive.css"' : 'href="../css/responsive.css"';
+  assert.ok(html.includes(expectedHref),
+    htmlPath + " must load the shared responsive stylesheet");
+  assert.ok(html.lastIndexOf("responsive.css") > html.lastIndexOf("components.css"),
+    htmlPath + " must load responsive overrides after component styles");
+}
+for (const breakpoint of ["max-width: 900px", "max-width: 620px", "max-width: 380px"]) {
+  assert.ok(responsiveCss.includes(breakpoint),
+    "The shared responsive stylesheet must define the " + breakpoint + " breakpoint");
+}
+assert.ok(responsiveCss.includes(".nav.open"),
+  "The open landing-page menu must have responsive styles at tablet and mobile widths");
+assert.ok(responsiveCss.includes("prefers-reduced-motion"),
+  "The shared responsive stylesheet must honor reduced-motion preferences");
+
 const dataPath = path.join(root, "js", "data.js");
 const dataSource = fs.readFileSync(dataPath, "utf8");
 const seed = vm.runInNewContext(dataSource + "\n;SEED_DATA", Object.create(null), {

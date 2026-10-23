@@ -335,3 +335,18 @@ Ele verifica a sintaxe dos arquivos JavaScript e dos scripts embutidos nas pági
 ---
 
 **Transformando acesso em oportunidade.** 🚀
+
+## Testes de responsividade e navegação
+
+O projeto inclui testes de navegador com Playwright para emular celulares compactos e grandes, tablets em retrato/paisagem e desktop. A suíte verifica overflow horizontal, menu móvel (abrir/fechar com Escape), formulário de acesso, navegação do aluno e renderização das rotas de aluno, professor e administração em largura de celular.
+
+Requisitos: Node.js 22 ou compatível e dependências de desenvolvimento instaladas.
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:quality
+npm run test:responsive
+```
+
+A suíte testa viewports de 320, 360, 375, 390, 412, 430, 768, 900, 1024 e 1366 pixels e usa um servidor estático local de teste. Isso é **emulação automatizada de navegador**, não certificação em aparelhos físicos nem cobertura de todos os fabricantes, navegadores ou densidades de tela. Antes da apresentação, recomenda-se uma conferência manual adicional em pelo menos um Android e um iPhone, quando disponíveis.
