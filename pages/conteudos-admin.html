@@ -1,5 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conteúdos — Admin — Ponte do Saber</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"></head><body><script src="../js/data.js"></script><script src="../js/storage.js"></script><script src="../js/dashboard.js"></script><script src="../js/auth.js"></script><script>
 const user=Auth.requireRole('admin');
+if (!user) throw new Error('Sessão de administrador necessária.');
 const db=Store.get();
 const adminLinks=[['inicio','⌂','Painel'],['usuarios','♙','Usuários'],['conteudos-admin','▤','Conteúdos']];
 document.body.innerHTML=`<div class="app-shell">
