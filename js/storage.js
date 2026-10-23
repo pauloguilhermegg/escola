@@ -120,6 +120,27 @@ const Store = {
     }
   },
 
+  removeContentCascade(database, contentId) {
+    if (!this._isDatabase(database) || typeof contentId !== "string" || !contentId) {
+      return null;
+    }
+    const normalised = this._normaliseDatabase(database);
+    if (!normalised.contents.some((item) => item.id === contentId)) return null;
+
+    const next = this.clone(normalised);
+    const removedMaterials = (next.materials || []).filter((item) => item.contentId === contentId).length;
+    const removedExercises = next.exercises.filter((item) => item.contentId === contentId).length;
+    next.contents = next.contents.filter((item) => item.id !== contentId);
+    next.materials = (next.materials || []).filter((item) => item.contentId !== contentId);
+    next.exercises = next.exercises.filter((item) => item.contentId !== contentId);
+
+    return {
+      database: next,
+      removedMaterials,
+      removedExercises
+    };
+  },
+
   set(database) {
     if (!this._isDatabase(database)) return false;
     return this._write(this.key, JSON.stringify(this._normaliseDatabase(database)));
