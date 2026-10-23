@@ -119,8 +119,85 @@ for (const item of seed.lightMaterials) {
   assert.ok(subjectIds.has(item.subjectId), "Unknown subject on light material " + item.id);
 }
 
+
+const approvedOpportunityHosts = new Set([
+  "studio.code.org",
+  "obmep.org.br",
+  "www.obmep.org.br",
+  "prounialuno.mec.gov.br",
+  "fiesselecaoaluno.mec.gov.br",
+  "pt.khanacademy.org",
+  "www.gov.br",
+  "www.educacao.pr.gov.br"
+]);
+for (const opportunity of seed.opportunities) {
+  assert.ok(Array.isArray(opportunity.links) && opportunity.links.length > 0,
+    "Opportunity " + opportunity.title + " must provide at least one reviewed source link");
+  for (const link of opportunity.links) {
+    assert.ok(link && typeof link.label === "string" && link.label.trim(),
+      "Opportunity links must have accessible labels");
+    assert.ok(typeof link.url === "string", "Opportunity source URLs must be strings");
+    const url = new URL(link.url);
+    assert.equal(url.protocol, "https:", "Opportunity links must use HTTPS: " + link.url);
+    assert.ok(approvedOpportunityHosts.has(url.hostname.toLowerCase()),
+      "Opportunity link host is not on the reviewed allowlist: " + url.hostname);
+  }
+}
+
+function makeMemoryStorage(initialEntries = []) {
+  const values = new Map(initialEntries);
+  return {
+    get length() { return values.size; },
+    key(index) { return Array.from(values.keys())[index] ?? null; },
+    getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; },
+    setItem(key, value) { values.set(String(key), String(value)); },
+    removeItem(key) { values.delete(String(key)); }
+  };
+}
+
+const storageSource = fs.readFileSync(path.join(root, "js", "storage.js"), "utf8");
+const legacySeed = JSON.parse(JSON.stringify(seed));
+legacySeed.opportunities.forEach((opportunity) => { delete opportunity.links; });
+const simulatedStorage = makeMemoryStorage([["ponteDoSaberDB", JSON.stringify(legacySeed)]]);
+const storeContext = { window: { localStorage: simulatedStorage } };
+const simulatedStore = vm.runInNewContext(
+  dataSource + "\n" + storageSource + "\n;Store",
+  storeContext,
+  { filename: "storage-behavior-check", timeout: 1000 }
+);
+const migratedOpportunities = simulatedStore.get().opportunities;
+assert.ok(migratedOpportunities.every((opportunity) =>
+  Array.isArray(opportunity.links) && opportunity.links.length > 0),
+  "Older browser databases must receive the reviewed links for bundled opportunities");
+
+simulatedStore.setSession({ id: "student-a", role: "aluno", name: "Student A", email: "a@example.test", password: "must-not-persist" });
+assert.equal(simulatedStore.session().password, undefined,
+  "The demo session must not contain a password");
+simulatedStore.writeUserData("ponteProgress", { exerciseA: { done: true } });
+simulatedStore.setSession({ id: "student-b", role: "aluno", name: "Student B", email: "b@example.test" });
+assert.equal(Object.keys(simulatedStore.readUserData("ponteProgress", {})).length, 0,
+  "Learning progress must not leak between demo profiles");
+simulatedStore.setSession({ id: "student-a", role: "aluno", name: "Student A", email: "a@example.test" });
+assert.equal(simulatedStore.readUserData("ponteProgress", {}).exerciseA.done, true,
+  "A learner must retain their own learning progress");
+
+const blockedStorage = {
+  get length() { throw new Error("Storage disabled"); },
+  key() { throw new Error("Storage disabled"); },
+  getItem() { throw new Error("Storage disabled"); },
+  setItem() { throw new Error("Storage disabled"); },
+  removeItem() { throw new Error("Storage disabled"); }
+};
+const fallbackStore = vm.runInNewContext(
+  dataSource + "\n" + storageSource + "\n;Store",
+  { window: { localStorage: blockedStorage } },
+  { filename: "storage-fallback-check", timeout: 1000 }
+);
+assert.equal(fallbackStore.get().subjects.length, seed.subjects.length,
+  "The app should retain read access to demo data when local storage is blocked");
+
 console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Local asset/page references and demo-data relationships are valid.");
+console.log("Local references, demo data, official source links, storage migration and per-profile isolation are valid.");
