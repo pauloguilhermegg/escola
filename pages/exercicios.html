@@ -38,14 +38,14 @@
       function progressOverview() {
         const p = Progress.get();
         const total = db.exercises.length;
-        const done = Object.values(p).filter((x) => x?.done).length;
-        const correct = Object.values(p).filter((x) => x?.correct).length;
+        const done = Object.values(p).filter((x) => x && x.done).length;
+        const attempted = Object.values(p).filter((x) => x && x.attempted).length;
         return `<section class="panel">
   <div class="panel-head"><h2>Seu desempenho</h2><span class="chip">${done}/${total}</span></div>
   <div class="metrics">
     <div class="metric"><strong>${total}</strong><small>Total de exercícios</small></div>
-    <div class="metric"><strong>${done}</strong><small>Respondidos</small></div>
-    <div class="metric"><strong>${correct}</strong><small>Corretos</small></div>
+    <div class="metric"><strong>${attempted}</strong><small>Questões tentadas</small></div>
+    <div class="metric"><strong>${done}</strong><small>Concluídos corretamente</small></div>
   </div>
   <div style="margin-top:18px"><div class="panel-head" style="margin-bottom:8px"><span style="font-size:12px;font-weight:800">Progresso geral</span><b>${total ? Math.round((done / total) * 100) : 0}%</b></div><div class="progress-bar" role="progressbar" aria-valuenow="${total ? Math.round((done / total) * 100) : 0}" aria-valuemin="0" aria-valuemax="100"><span style="width:${total ? Math.round((done / total) * 100) : 0}%"></span></div></div>
 </section>`;
@@ -77,7 +77,7 @@
             return `<div class="question${requestedExerciseId === e.id ? " exercise-focused-inline" : ""}" id="q-${e.id}" style="${requestedExerciseId === e.id ? "outline:3px solid rgba(37,99,235,.18);box-shadow:0 12px 30px rgba(30,74,113,.12);border-radius:16px;scroll-margin-top:90px;" : ""}">
     <div class="tag-row" style="margin-bottom:10px">
       <span class="chip">${esc(subj(db, e.subjectId).name)}</span>
-      ${p.done ? `<span class="chip ${p.correct ? "" : "orange"}">${p.correct ? "Correto ✓" : "Tentado"}</span>` : ""}
+      ${p.attempted ? `<span class="chip ${p.done ? "" : "orange"}">${p.done ? "Correto ✓" : "Tentado — tente novamente"}</span>` : ""}
     </div>
     <h3>${qnum}. ${esc(e.question)}</h3>
     <div class="options" role="radiogroup" aria-label="Alternativas da pergunta ${qnum}">
@@ -85,7 +85,7 @@
     </div>
     <div id="fb-${e.id}"></div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-      ${!p.done ? `<button class="btn btn-primary" onclick="answerQuestion('${e.id}',${e.answer})">Responder</button>` : `<button class="btn btn-secondary" onclick="document.getElementById('q-${e.id}').querySelector('.options').style.pointerEvents='auto';document.getElementById('q-${e.id}').querySelectorAll('.option').forEach(x=>{x.style.opacity='1';x.style.pointerEvents='auto'});document.getElementById('q-${e.id}').querySelectorAll('input').forEach(x=>x.disabled=false);document.getElementById('fb-${e.id}').innerHTML='';Progress.get();const p=Progress.get();delete p['${e.id}'];localStorage.setItem('ponteProgress',JSON.stringify(p));render()">Responder novamente</button><span class="chip" style="align-self:center">Concluído</span>`}
+      ${!p.done ? `<button class="btn btn-primary" onclick="answerQuestion('${e.id}')">Responder</button>` : `<span class="chip" style="align-self:center">Concluído ✓</span>`}
     </div>
   </div>`;
           })
@@ -114,20 +114,26 @@
           }
         }
       }
-      function answerQuestion(id, correctIndex) {
+      function answerQuestion(id) {
         const picked = document.querySelector('input[name="q' + id + '"]:checked');
         if (!picked) {
           toast("Selecione uma alternativa.");
           return;
         }
         const selected = Number(picked.value);
-        const ok = Answer.submit(id, selected, correctIndex);
+        const result = Answer.submit(id, selected);
+        if (result.error) {
+          toast(result.error);
+          return;
+        }
+        const ok = result.ok;
         const e = db.exercises.find((x) => x.id === id);
         const box = document.getElementById("fb-" + id);
         const klass = ok ? "feedback-ok" : "feedback-err";
         const title = ok ? "Resposta correta 🎉" : "Vamos revisar ✏️";
-        box.innerHTML = `<div class="${klass}" style="margin-top:14px"><strong>${title}</strong><div style="margin-top:6px">${esc(e.explanation)}</div></div>`;
-        setTimeout(render, 1600);
+        box.innerHTML = `<div class="${klass}" style="margin-top:14px"><strong>${title}</strong><div style="margin-top:6px">${esc(result.explanation || e.explanation)}</div></div>`;
+        if (result.persistenceWarning) toast("O progresso fica temporário porque o navegador bloqueou o armazenamento.");
+        setTimeout(render, 1800);
       }
       render();
     </script>

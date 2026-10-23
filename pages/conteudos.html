@@ -59,7 +59,7 @@
       function view(id) {
         const c = db.contents.find((x) => x.id === id);
         modal(
-          esc(c.title),
+          c.title,
           `<p class="small-muted">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="document.querySelector('.modal-backdrop').remove()">Fechar</button></div>`
         );
       }

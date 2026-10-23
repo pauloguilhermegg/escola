@@ -1,11 +1,229 @@
-const Store={
- key:'ponteDoSaberDB',
- init(){if(!localStorage.getItem(this.key)){localStorage.setItem(this.key,JSON.stringify(structuredClone(SEED_DATA))) }},
- get(){this.init();return JSON.parse(localStorage.getItem(this.key))},
- set(db){localStorage.setItem(this.key,JSON.stringify(db))},
- reset(){localStorage.setItem(this.key,JSON.stringify(structuredClone(SEED_DATA)))},
- session(){return JSON.parse(localStorage.getItem('ponteSession')||'null')},
- setSession(user){localStorage.setItem('ponteSession',JSON.stringify({id:user.id,name:user.name,email:user.email,role:user.role}))},
- logout(){localStorage.removeItem('ponteSession')}
+/* Local storage adapter for the educational demo.
+ * This is a browser-only prototype, not a security boundary or production database.
+ */
+const Store = {
+  key: "ponteDoSaberDB",
+  sessionKey: "ponteSession",
+  memory: Object.create(null),
+
+  clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  },
+
+  _read(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (error) {
+      return Object.prototype.hasOwnProperty.call(this.memory, key) ? this.memory[key] : null;
+    }
+  },
+
+  _write(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      delete this.memory[key];
+      return true;
+    } catch (error) {
+      this.memory[key] = value;
+      return false;
+    }
+  },
+
+  _remove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (error) {
+      // A memory fallback keeps the current page usable when browser storage is blocked.
+    }
+    delete this.memory[key];
+  },
+
+  _seed() {
+    if (typeof SEED_DATA === "undefined") {
+      return {
+        users: [], subjects: [], contents: [], materials: [], exercises: [],
+        announcements: [], opportunities: [], lightMaterials: []
+      };
+    }
+    return this.clone(SEED_DATA);
+  },
+
+  _isDatabase(value) {
+    return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
+      Array.isArray(value.users) && Array.isArray(value.subjects) &&
+      Array.isArray(value.contents) && Array.isArray(value.exercises));
+  },
+
+  _normaliseDatabase(value) {
+    const seed = this._seed();
+    const source = this._isDatabase(value) ? value : {};
+    const result = Object.assign({}, seed, source);
+    ["users", "subjects", "contents", "materials", "exercises", "announcements", "opportunities", "lightMaterials"]
+      .forEach((key) => {
+        if (!Array.isArray(result[key])) result[key] = Array.isArray(seed[key]) ? seed[key] : [];
+      });
+
+    // Refresh bundled metadata for built-in opportunities while preserving custom entries.
+    // Existing browsers may already have an older seed persisted in localStorage.
+    if (Array.isArray(seed.opportunities) && Array.isArray(result.opportunities)) {
+      const bundledByTitle = new Map(seed.opportunities.map((item) => [String(item.title || ""), item]));
+      const seenTitles = new Set();
+      result.opportunities = result.opportunities.map((item) => {
+        const title = String(item && item.title || "");
+        const bundled = bundledByTitle.get(title);
+        if (bundled) {
+          seenTitles.add(title);
+          return Object.assign({}, item, bundled);
+        }
+        return item;
+      });
+      seed.opportunities.forEach((item) => {
+        const title = String(item && item.title || "");
+        if (title && !seenTitles.has(title)) {
+          result.opportunities.push(this.clone(item));
+        }
+      });
+    }
+
+    return result;
+  },
+
+  init() {
+    const raw = this._read(this.key);
+    if (raw === null) {
+      this._write(this.key, JSON.stringify(this._seed()));
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!this._isDatabase(parsed)) {
+        this._write(this.key, JSON.stringify(this._seed()));
+      }
+    } catch (error) {
+      this._write(this.key, JSON.stringify(this._seed()));
+    }
+  },
+
+  get() {
+    const raw = this._read(this.key);
+    if (raw === null) {
+      const seed = this._seed();
+      this._write(this.key, JSON.stringify(seed));
+      return seed;
+    }
+    try {
+      return this._normaliseDatabase(JSON.parse(raw));
+    } catch (error) {
+      const seed = this._seed();
+      this._write(this.key, JSON.stringify(seed));
+      return seed;
+    }
+  },
+
+  set(database) {
+    if (!this._isDatabase(database)) return false;
+    return this._write(this.key, JSON.stringify(this._normaliseDatabase(database)));
+  },
+
+  reset() {
+    const saved = this._write(this.key, JSON.stringify(this._seed()));
+    this.clearLearningState();
+    return saved;
+  },
+
+  session() {
+    const raw = this._read(this.sessionKey);
+    if (!raw) return null;
+    try {
+      const value = JSON.parse(raw);
+      const validRole = value && ["aluno", "professor", "admin"].includes(value.role);
+      if (!value || typeof value.id !== "string" || !validRole) {
+        this.logout();
+        return null;
+      }
+      return {
+        id: value.id,
+        name: typeof value.name === "string" ? value.name : "",
+        email: typeof value.email === "string" ? value.email : "",
+        role: value.role
+      };
+    } catch (error) {
+      this.logout();
+      return null;
+    }
+  },
+
+  setSession(user) {
+    if (!user || typeof user.id !== "string" || !["aluno", "professor", "admin"].includes(user.role)) {
+      return false;
+    }
+    const session = {
+      id: user.id,
+      name: String(user.name || ""),
+      email: String(user.email || ""),
+      role: user.role
+    };
+    return this._write(this.sessionKey, JSON.stringify(session));
+  },
+
+  logout() {
+    this._remove(this.sessionKey);
+  },
+
+  userDataKey(name) {
+    const session = this.session();
+    const userId = session && session.id ? session.id : "guest";
+    return String(name) + ":v2:" + encodeURIComponent(userId);
+  },
+
+  readUserData(name, fallback) {
+    const raw = this._read(this.userDataKey(name));
+    if (raw === null) return this.clone(fallback);
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(fallback) && !Array.isArray(parsed)) return this.clone(fallback);
+      if (fallback && typeof fallback === "object" && !Array.isArray(fallback) &&
+          (!parsed || typeof parsed !== "object" || Array.isArray(parsed))) return this.clone(fallback);
+      return parsed;
+    } catch (error) {
+      return this.clone(fallback);
+    }
+  },
+
+  writeUserData(name, value) {
+    try {
+      return this._write(this.userDataKey(name), JSON.stringify(value));
+    } catch (error) {
+      return false;
+    }
+  },
+
+  clearUserData(name) {
+    this._remove(this.userDataKey(name));
+  },
+
+  clearLearningState() {
+    const prefixes = ["ponteProgress:", "ponteFavorites:"];
+    try {
+      const keys = [];
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (key && (prefixes.some((prefix) => key.startsWith(prefix)) ||
+            key === "ponteProgress" || key === "ponteFavorites")) {
+          keys.push(key);
+        }
+      }
+      keys.forEach((key) => this._remove(key));
+    } catch (error) {
+      // If storage is unavailable, clear every matching memory fallback key instead.
+    }
+    Object.keys(this.memory).forEach((key) => {
+      if (prefixes.some((prefix) => key.startsWith(prefix)) ||
+          key === "ponteProgress" || key === "ponteFavorites") {
+        delete this.memory[key];
+      }
+    });
+  }
 };
+
 Store.init();

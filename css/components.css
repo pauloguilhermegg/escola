@@ -290,3 +290,113 @@ body.modal-open {
     transition: none !important;
   }
 }
+
+
+/* Presentation-ready login and demo-access components */
+.school-identity {
+  text-align: center;
+  margin: 20px 0 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.school-identity img {
+  display: block;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+.school-identity p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.school-identity p + p {
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+.auth-switch {
+  margin: 14px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.auth-switch a {
+  color: var(--blue2);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demo-account-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.demo-account {
+  width: 100%;
+  white-space: normal;
+}
+
+.demo-box h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.demo-box p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-warning {
+  align-items: flex-start;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.form-message {
+  margin: 0;
+  color: #9b2c22;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+#nameField[hidden],
+#confirmField[hidden],
+#demoAccounts[hidden] {
+  display: none !important;
+}
+
+.auth-footer {
+  display: grid;
+  gap: 4px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-footer span {
+  color: #718698;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .demo-account-list .btn {
+    min-height: 44px;
+  }
+}

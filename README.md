@@ -213,7 +213,7 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 | Favoritos                                                               | ✅    | —          | —     |
 | Busca global                                                            | ✅    | —          | —     |
 | Radar do Futuro (oportunidades)                                         | ✅    | —          | —     |
-| Publicar / editar / remover conteúdos                                   | —     | ✅         | —     |
+| Publicar e remover conteúdos                                            | —     | ✅         | —     |
 | Criar / remover exercícios                                              | —     | ✅         | —     |
 | Criar / remover avisos                                                  | —     | ✅         | —     |
 | Conteúdo aparece automaticamente para aluno                             | —     | ✅ (fluxo) | —     |
@@ -230,18 +230,19 @@ O protótipo usa o `localStorage` do navegador para simular um banco de dados. I
 
 - `ponteDoSaberDB` → banco completo (seed + conteúdos/exercícios criados pelo professor).
 - `ponteSession` → sessão do usuário logado (id, nome, e-mail, perfil).
-- `ponteProgress` → respostas e progresso dos exercícios do aluno.
-- `ponteFavorites` → lista de IDs dos conteúdos/materiais salvos como favoritos.
+- `ponteProgress:v2:<id-do-perfil>` → tentativas e exercícios concluídos corretamente por perfil demonstrativo.
+- `ponteFavorites:v2:<id-do-perfil>` → favoritos separados por perfil demonstrativo.
+- As chaves antigas sem versão não são importadas para evitar misturar dados entre pessoas que compartilham o mesmo navegador.
 
 ### Camada Store (js/storage.js)
 
 Todos os acessos passam por métodos reutilizáveis:
 
-- `Store.init()` — cria o banco caso não exista (a partir do `SEED_DATA`).
-- `Store.get()` — retorna o banco completo.
-- `Store.set(db)` — persiste o banco modificado.
-- `Store.reset()` — restaura os dados demonstrativos originais.
-- `Store.session()` / `Store.setSession(user)` / `Store.logout()` — sessão do usuário.
+- `Store.init()` — cria ou recupera a base demonstrativa e trata dados locais inválidos.
+- `Store.get()` / `Store.set(db)` — leem e persistem a base local com verificação básica de estrutura.
+- `Store.reset()` — restaura a base de demonstração e limpa progresso/favoritos locais.
+- `Store.session()` / `Store.setSession(user)` / `Store.logout()` — mantêm uma sessão mínima, sem colocar a senha nela.
+- `Store.readUserData()` / `Store.writeUserData()` — isolam progresso e favoritos por perfil e centralizam o acesso ao armazenamento.
 
 **Dica para apresentação:** se algo “der errado” na demo, entre como Admin e clique em **Restaurar dados demo**.
 
@@ -263,7 +264,7 @@ A intenção é **não criar uma aplicação descartável**. A estrutura permite
 | Notas e acompanhamento         | Modelo relacional (Turmas, Matrículas, Tentativas, Resultados)  |
 | Painel do professor            | Analytics reais por turma, agregados, sem expor dados pessoais  |
 
-> Regra de arquitetura seguida no MVP: a camada de **UI nunca grava diretamente no `localStorage`**. Ela sempre passa por `Store`, `Auth`, `Progress` ou `Favorites`.
+> Regra de arquitetura seguida no MVP: as telas não devem gravar diretamente no `localStorage`. O acesso passa por `Store`, `Auth`, `Progress` ou `Favorites`. Essa organização facilita a migração, mas não torna o armazenamento local seguro.
 
 ---
 
@@ -283,32 +284,47 @@ Boas práticas aplicadas:
 
 ---
 
-## LGPD e privacidade (nota importante)
+## Privacidade, segurança e limites do protótipo
 
-**NÃO UTILIZE INFORMAÇÕES PESSOAIS REAIS NESTE PROTÓTIPO.**
+**Use somente contas e informações fictícias. Não cadastre alunos reais nem informe senhas, e-mails, nomes completos ou qualquer outro dado pessoal verdadeiro.**
 
-No M.G.B escolar:
+O Ponte do Saber é um protótipo estático para demonstrar uma ideia em sala de aula:
 
-- Todas as contas e conteúdos são **fictícios/demonstrativos**.
-- Nenhum dado é enviado pela internet — tudo fica apenas no navegador de quem abrir a página.
-- O protótipo **não coleta** e-mail real, nome real, telefone, documentos ou qualquer dado sensível.
+- Não há backend, banco de dados institucional, API de autenticação ou controle de acesso no servidor.
+- A base de demonstração, as contas de exemplo e a lógica do navegador podem ser inspecionadas e alteradas por qualquer pessoa com acesso à página.
+- As senhas das contas demonstrativas ficam em texto simples no conjunto de dados do protótipo. A sessão não repete a senha, mas isso **não** equivale a autenticação segura.
+- O formulário de criação de conta guarda o perfil e a senha demonstrativos apenas no armazenamento do navegador. Não use credenciais reais; limpar os dados do site remove essa persistência.
+- A separação local de progresso e favoritos por perfil reduz mistura acidental em um mesmo navegador. Não é uma barreira de segurança contra alguém que inspecione ou edite o armazenamento.
+- Se o navegador bloquear o armazenamento, o projeto usa uma alternativa temporária em memória. Nesse cenário, os dados podem desaparecer ao navegar ou recarregar.
+- O site não deve ser usado para notas oficiais, frequência, comunicação institucional ou acompanhamento real de estudantes.
 
-### Em uma versão real, seriam obrigatórios:
+### Para evoluir para uma versão institucional
 
-1. 🔐 **Autenticação segura** (hash de senha + 2FA + recuperação de conta).
-2. 🗄 **Banco de dados** protegido (acesso mínimo, backups criptografados, logs de auditoria).
-3. 🛡 **Proteção de dados pessoais** (anonimização quando possível, minimização de dados).
-4. 👥 **Controle de acesso e permissões** (RBAC: aluno só vê suas coisas, professor só vê suas turmas etc.).
-5. 💾 **Backups automáticos** e plano de recuperação.
-6. 📜 **Termos de uso, política de privacidade e consentimento** conforme **LGPD** (Lei Geral de Proteção de Dados, Lei nº 13.709/2018).
-7. 🚸 **Moderação** (para comentários, fóruns ou ambientes colaborativos).
+Antes de qualquer piloto com pessoas reais, a escola precisaria aprovar o escopo, as responsabilidades e o tratamento de dados. Tecnicamente, seria necessário:
+
+1. Backend/API com autenticação real e autorização validada no servidor para cada operação.
+2. Armazenamento de senhas com hash apropriado no servidor; nunca manter senhas em texto simples.
+3. Banco de dados com regras de acesso, backups, recuperação e registro de alterações administrativas.
+4. Coleta mínima de dados, política de retenção, transparência e revisão de privacidade adequada ao contexto escolar e à LGPD.
+5. Links e oportunidades educacionais revisados periodicamente por uma pessoa responsável.
+6. Testes funcionais, de segurança, acessibilidade e compatibilidade antes da disponibilização aos alunos.
+
+Esses itens são uma lista de requisitos futuros, não recursos já implementados pelo protótipo.
 
 ---
 
+## Verificações de qualidade
+
+O repositório inclui um verificador sem dependências externas:
+
+`node scripts/quality-check.mjs`
+
+Ele verifica a sintaxe dos arquivos JavaScript e dos scripts embutidos nas páginas, referências locais a arquivos e integridade básica dos dados demonstrativos (coleções, IDs e relacionamentos). O GitHub Actions executa a mesma verificação em commits e pull requests. Um resultado positivo não substitui testes manuais de navegação, leitores de tela, dispositivos móveis ou uma auditoria de segurança.
+
 ## Observação acadêmica
 
-- Conteúdos, exercícios, nomes, oportunidades do “Radar do Futuro”, bolsas e cursos citados no protótipo são **exemplos didáticos / demonstrativos**.
-- Em produção, o “Radar do Futuro” **deveria** linkar apenas fontes oficiais e verificadas (ex.: portais do governo, instituições públicas, plataformas consolidadas).
+- Conteúdos, exercícios, nomes e registros educacionais são demonstrativos. O “Radar do Futuro” oferece links para páginas oficiais ou de referência, mas não monitora se editais e inscrições estão abertos.
+- A lista de fontes é intencionalmente inicial: confirme regras, prazos, faixa etária e elegibilidade diretamente em cada instituição antes de compartilhar ou participar. Os links externos podem mudar e devem ser revistos periodicamente.
 - Qualquer menção a plataformas reais (Khan Academy, OBMEP, FIES etc.) neste README é apenas ilustrativa de **onde o aluno poderia encontrar oportunidades reais**.
 
 ---
