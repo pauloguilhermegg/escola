@@ -222,6 +222,19 @@ test.describe("Fluxos autenticados e páginas internas", () => {
 
     for (const group of routeGroups) {
       await loginAs(page, group.email);
+
+      // A fresh demo browser has not completed the student onboarding yet.
+      // Finish it before auditing each student route so the mandatory overlay
+      // does not intercept navigation and page-size measurements.
+      if (group.email === "aluno@pontedosaber.com") {
+        const onboarding = page.locator("#studentOnboarding");
+        if (await onboarding.count()) {
+          await page.locator("#studentName").fill("Aluno de QA");
+          await page.locator("#onboardingForm button[type='submit']").click();
+          await expect(onboarding).toHaveCount(0, { timeout: 5_000 });
+        }
+      }
+
       for (const route of group.routes) {
         await page.goto(`/pages/${route}`, { waitUntil: "domcontentloaded" });
         await page.locator("main").waitFor({ state: "visible" });
