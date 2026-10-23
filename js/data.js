@@ -779,32 +779,41 @@ const SEED_DATA = {
     {
       title: "Curso gratuito de programação (Iniciantes)",
       type: "Curso",
-      text: "Exemplo demonstrativo. Em produção: links para plataformas gratuitas oficiais como Alura Start, Coursera, Khan Academy, Code.org.",
+      text: "Comece com atividades e cursos introdutórios de ciência da computação. Consulte a disponibilidade e escolha um curso adequado à sua etapa de estudo.",
+      links: [{ label: "Explorar cursos gratuitos", url: "https://studio.code.org/courses" }],
     },
     {
       title: "Olimpíadas acadêmicas 2026",
       type: "Oportunidade",
-      text: "Exemplo: OBMEP (Matemática), OBB (Biologia), OBF (Física), ONC (Química), OLL (Linguística). Inscrições geralmente abertas no 1º semestre.",
+      text: "A OBMEP oferece regulamento, calendário, provas anteriores e materiais de estudo. Cada olimpíada tem regras e cronogramas próprios; confirme os editais antes de se inscrever.",
+      links: [{ label: "Consultar site oficial da OBMEP", url: "https://www.obmep.org.br/" }],
     },
     {
       title: "Bolsas de estudos: FIES e ProUni",
       type: "Bolsa",
-      text: "Exemplo demonstrativo. Em produção: links oficiais para o Ministério da Educação, políticas permanentes e editais abertos.",
+      text: "Consulte diretamente os portais oficiais para entender requisitos, editais, prazos e modalidades de cada programa. A presença destes links não significa que as inscrições estejam abertas.",
+      links: [
+        { label: "Acessar Prouni", url: "https://prounialuno.mec.gov.br/" },
+        { label: "Acessar Fies", url: "https://fiesselecaoaluno.mec.gov.br/" },
+      ],
     },
     {
       title: "Plataformas gratuitas de aprendizagem",
       type: "Recurso",
-      text: "Exemplos reais: Khan Academy, Descomplica, Escola Inteligente, TED-Ed, PBS Learning Media, Cedes (SP). Verificar sempre fontes oficiais.",
+      text: "A Khan Academy Brasil reúne conteúdos e exercícios gratuitos. Confira a disciplina, a etapa escolar e os recursos disponíveis para sua necessidade.",
+      links: [{ label: "Explorar Khan Academy Brasil", url: "https://pt.khanacademy.org/brasil" }],
     },
     {
       title: "Capacitação em tecnologia",
       type: "Curso",
-      text: "Exemplo demonstrativo: cursos gratuitos de Excel, programação básica, design e marketing digital para jovens estudantes.",
+      text: "O programa Caminho Digital apresenta cursos gratuitos de habilidades digitais e tecnologia. Leia os requisitos e a política de privacidade do portal antes de se cadastrar.",
+      links: [{ label: "Consultar cursos do Caminho Digital", url: "https://www.gov.br/pt-br/servicos/inscrever-em-curso-do-caminho-digital?id=12303&origem=servico" }],
     },
     {
       title: "Programas de intercâmbio estudantil",
       type: "Programa",
-      text: "Exemplo demonstrativo. Em produção: programas oficiais, editais AFS, Jovens Embaixadores, Ciência sem Fronteiras etc.",
+      text: "Programas de intercâmbio têm critérios, faixas etárias e cronogramas específicos. Use a página informativa como ponto de partida e confirme a edição e o edital vigentes.",
+      links: [{ label: "Consultar informações do programa", url: "https://www.educacao.pr.gov.br/programa/jovens-embaixadores" }],
     },
   ],
   lightMaterials: [
