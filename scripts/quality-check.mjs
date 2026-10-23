@@ -340,27 +340,6 @@ assert.ok(placeholderCard.includes("Sem anexo"),
   "Missing demo attachments must be labelled, not presented as fake links");
 
 
-const dashboardSource = fs.readFileSync(path.join(root, "js", "dashboard.js"), "utf8");
-const dashboardHelpers = vm.runInNewContext(
-  dashboardSource + "\n;({ trustedResourceUrl, materialCard })",
-  { window: { location: { href: "https://ponte-do-saber.example/" } }, document: {} },
-  { filename: "material-link-check", timeout: 1000 }
-);
-assert.equal(dashboardHelpers.trustedResourceUrl("javascript:alert(1)"), null,
-  "Script URLs must never be accepted as study resources");
-assert.equal(dashboardHelpers.trustedResourceUrl("https://untrusted.example/resource"), null,
-  "Unreviewed hosts must not be accepted as study resources");
-assert.equal(dashboardHelpers.trustedResourceUrl("https://pt.khanacademy.org/mission/math"),
-  "https://pt.khanacademy.org/mission/math",
-  "A reviewed HTTPS learning resource should be accepted");
-const placeholderCard = dashboardHelpers.materialCard(
-  { title: "<script>unsafe</script>", type: "Vídeo", url: "#" }, seed, ""
-);
-assert.ok(!placeholderCard.includes("<script>unsafe</script>"),
-  "Material labels must escape user-controlled markup");
-assert.ok(placeholderCard.includes("Sem anexo"),
-  "Missing demo attachments must be labelled, not presented as fake links");
-
 const authUser = seed.users.find((item) => item.role === "aluno");
 const signupSource = fs.readFileSync(path.join(root, "js", "auth.js"), "utf8");
 assert.ok(signupSource.includes('!email.endsWith("@example.test")'),
