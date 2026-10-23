@@ -2,7 +2,7 @@
 const user=Auth.requireRole('admin');
 const db=Store.get();
 const adminLinks=[['inicio','⌂','Painel'],['usuarios','♙','Usuários'],['conteudos-admin','▤','Conteúdos']];
-function layoutAdmin(content,active){return `<div class="app-shell">
+function layoutAdmin(content,active){return `<a class="skip-link" href="#main">Pular para o conteúdo principal</a><div class="app-shell">
 <header class="app-header" role="banner">
   <a class="brand" href="../index.html" aria-label="Voltar ao início"><span class="brand-mark" aria-hidden="true">PS</span><span>Ponte do Saber</span></a>
   <div style="display:flex;align-items:center;gap:12px">
