@@ -126,15 +126,9 @@ A arquitetura foi organizada para que **substituir o `localStorage` por Firebase
 
 ## Como executar
 
-### Opção 1 — Simples (direto no navegador)
+### Opção 1 — Servidor local simples (recomendado)
 
-Basta abrir o arquivo `index.html` em qualquer navegador moderno.
-
-> 💡 Em alguns navegadores, abrir por `file://` já funciona 100% para um M.G.B escolar.
-
-### Opção 2 — Servidor local simples (recomendado)
-
-Qualquer servidor estático resolve. Exemplos:
+Use um servidor estático local para que todas as páginas tenham uma origem consistente e o armazenamento do navegador funcione de forma previsível. Exemplos:
 
 **Python 3:**
 
