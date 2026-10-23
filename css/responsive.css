@@ -450,15 +450,10 @@ th {
     padding: 8px 10px;
   }
 
+  /* The page title already identifies the learner; hide duplicate header metadata
+     so the menu and sign-out controls fit on one row on narrow devices. */
   .app-header > div > div[aria-live] {
-    max-width: 110px;
-    min-width: 0;
-  }
-
-  .app-header > div > div[aria-live] b {
-    display: block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    display: none;
   }
 
   .main {
