@@ -57,10 +57,14 @@
           );
       }
       function view(id) {
-        const c = db.contents.find((x) => x.id === id);
+        const c = db.contents.find((item) => item.id === id);
+        if (!c) {
+          toast("Este conteúdo não está mais disponível.");
+          return;
+        }
         modal(
           c.title,
-          `<p class="small-muted">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="document.querySelector('.modal-backdrop').remove()">Fechar</button></div>`
+          `<p class="small-muted">${esc(subj(db, c.subjectId).name).replace(/</g, "&lt;")} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Fechar</button></div>`
         );
       }
       function removeC(id) {
@@ -71,17 +75,25 @@
         }
         if (!confirm("Remover este conteúdo, seus materiais vinculados e os exercícios associados?")) return;
 
-        const nextDb = Store.clone(db);
-        nextDb.contents = nextDb.contents.filter((item) => item.id !== id);
-        nextDb.materials = (nextDb.materials || []).filter((item) => item.contentId !== id);
-        nextDb.exercises = nextDb.exercises.filter((item) => item.contentId !== id);
+        const deletion = Store.removeContentCascade(db, id);
+        if (!deletion) {
+          toast("Não foi possível preparar a remoção. Atualize a página e tente novamente.");
+          return;
+        }
+        const relatedCount = deletion.removedMaterials + deletion.removedExercises;
+        const confirmation = relatedCount
+          ? "Remover este conteúdo e também " + deletion.removedMaterials + " material(is) e " + deletion.removedExercises + " exercício(s) vinculado(s)?"
+          : "Remover este conteúdo do protótipo?";
+        if (!confirm(confirmation)) return;
 
-        if (!Store.set(nextDb)) {
+        if (!Store.set(deletion.database)) {
           toast("O navegador bloqueou o armazenamento. Nenhuma alteração durável foi confirmada.");
           return;
         }
-        db = nextDb;
-        toast("Conteúdo e itens vinculados removidos.");
+        db = deletion.database;
+        toast(relatedCount
+          ? "Conteúdo e itens vinculados removidos."
+          : "Conteúdo removido.");
         render();
       }
       render();
