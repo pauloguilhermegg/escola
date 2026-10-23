@@ -85,7 +85,7 @@
     </div>
     <div id="fb-${e.id}"></div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-      \${!p.done ? \`<button class="btn btn-primary" onclick="answerQuestion('\${e.id}')">Responder</button>\` : \`<span class="chip" style="align-self:center">Concluído ✓</span>\`}
+      ${!p.done ? `<button class="btn btn-primary" onclick="answerQuestion('${e.id}')">Responder</button>` : `<span class="chip" style="align-self:center">Concluído ✓</span>`}
     </div>
   </div>`;
           })
