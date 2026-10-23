@@ -27,7 +27,10 @@ const Auth = {
       return { error: "Informe um nome entre 2 e 60 caracteres." };
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-      return { error: "Informe um e-mail demonstrativo válido." };
+      return { error: "Informe um e-mail de demonstração válido." };
+    }
+    if (!email.endsWith("@example.test")) {
+      return { error: "Para proteger sua privacidade, use um e-mail fictício terminado em @example.test. Não cadastre um e-mail real neste protótipo." };
     }
     if (password.length < 6 || password.length > 128) {
       return { error: "A senha deve ter entre 6 e 128 caracteres." };
