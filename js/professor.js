@@ -16,7 +16,7 @@ const ProfessorUI = {
   },
 
   layout(user, content, active) {
-    return '<div class="app-shell">' +
+    return '<a class="skip-link" href="#main">Pular para o conteúdo principal</a><div class="app-shell">' +
       '<header class="app-header" role="banner">' +
         '<a class="brand" href="../index.html" aria-label="Voltar à página inicial">' +
           '<span class="brand-mark" aria-hidden="true">PS</span><span>Ponte do Saber</span></a>' +
