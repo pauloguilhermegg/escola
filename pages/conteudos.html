@@ -73,8 +73,6 @@
           toast("Este conteúdo não está mais disponível.");
           return;
         }
-        if (!confirm("Remover este conteúdo, seus materiais vinculados e os exercícios associados?")) return;
-
         const deletion = Store.removeContentCascade(db, id);
         if (!deletion) {
           toast("Não foi possível preparar a remoção. Atualize a página e tente novamente.");
