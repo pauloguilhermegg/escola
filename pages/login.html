@@ -168,8 +168,10 @@
           }
 
           var user = Auth.login(emailInput.value, passwordInput.value);
-          if (!user) {
-            formError.textContent = "E-mail ou senha inválidos. Confira os dados demonstrativos.";
+          if (!user || user.error) {
+            formError.textContent = user && user.error
+              ? user.error
+              : "E-mail ou senha inválidos. Confira os dados demonstrativos.";
             passwordInput.focus();
             return;
           }
