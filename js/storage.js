@@ -62,6 +62,29 @@ const Store = {
       .forEach((key) => {
         if (!Array.isArray(result[key])) result[key] = Array.isArray(seed[key]) ? seed[key] : [];
       });
+
+    // Refresh bundled metadata for built-in opportunities while preserving custom entries.
+    // Existing browsers may already have an older seed persisted in localStorage.
+    if (Array.isArray(seed.opportunities) && Array.isArray(result.opportunities)) {
+      const bundledByTitle = new Map(seed.opportunities.map((item) => [String(item.title || ""), item]));
+      const seenTitles = new Set();
+      result.opportunities = result.opportunities.map((item) => {
+        const title = String(item && item.title || "");
+        const bundled = bundledByTitle.get(title);
+        if (bundled) {
+          seenTitles.add(title);
+          return Object.assign({}, item, bundled);
+        }
+        return item;
+      });
+      seed.opportunities.forEach((item) => {
+        const title = String(item && item.title || "");
+        if (title && !seenTitles.has(title)) {
+          result.opportunities.push(this.clone(item));
+        }
+      });
+    }
+
     return result;
   },
 
