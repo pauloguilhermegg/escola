@@ -154,10 +154,14 @@ test.describe("Fluxos autenticados e páginas internas", () => {
       await assertNoHorizontalOverflow(page, width);
       await assertShellFits(page, ".app-header, .main", width);
 
-      const onboardingClose = page.locator(".onboarding-close");
-      if (await onboardingClose.count()) {
+      const onboarding = page.locator("#studentOnboarding");
+      if (await onboarding.count()) {
+        // The first-access dialog deliberately requires a name; complete the flow
+        // with a fictional test label instead of trying to dismiss a required step.
         await assertNoHorizontalOverflow(page, width);
-        await onboardingClose.click();
+        await page.locator("#studentName").fill("Aluno de QA");
+        await page.locator("#onboardingForm button[type='submit']").click();
+        await expect(onboarding).toHaveCount(0, { timeout: 5_000 });
       }
 
       const menu = page.locator(".mobile-nav-toggle");
