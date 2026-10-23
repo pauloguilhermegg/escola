@@ -53,9 +53,14 @@ const content=`<div class="page-title"><div><h1>Painel administrativo</h1><p>Vis
   </section>
 </div>
 <section class="panel" style="margin-top:16px">
-  <div class="panel-head"><h2>Porcentagem do protótipo navegável</h2></div>
-  <div style="margin-top:10px"><div class="panel-head" style="margin-bottom:6px"><span style="font-size:12px;font-weight:800">Fluxo principal (Professor publica → Aluno estuda)</span><span>100%</span></div><div class="progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span style="width:100%"></span></div></div>
+  <div class="panel-head"><h2>Roteiro de demonstração</h2><span class="chip orange">Ambiente local</span></div>
+  <div class="problem-list">
+    <div><b>1. Professor</b><span>Publique um material de exemplo e veja-o na lista de conteúdos.</span></div>
+    <div><b>2. Aluno</b><span>Abra o conteúdo, responda a um exercício e observe o feedback.</span></div>
+    <div><b>3. Persistência</b><span>Recarregue a página para demonstrar os dados salvos neste navegador.</span></div>
+  </div>
+  <p class="small-muted" style="margin-top:12px">Este roteiro descreve uma demonstração, não um indicador de prontidão para uso institucional.</p>
 </section>`;
 document.body.innerHTML=layoutAdmin(content,'inicio');
-function resetData(){if(confirm('Restaurar todos os dados demonstrativos? Apagará conteúdos criados e progresso.')){Store.reset();localStorage.removeItem('ponteProgress');localStorage.removeItem('ponteFavorites');toast('Dados restaurados.');setTimeout(()=>location.reload(),500)}}
+function resetData(){if(confirm('Restaurar todos os dados demonstrativos? Apagará conteúdos criados e progresso.')){Store.reset();toast('Dados restaurados.');setTimeout(()=>location.reload(),500)}}
 </script></body></html>
