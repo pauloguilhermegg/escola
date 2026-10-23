@@ -7,6 +7,8 @@ const VIEWPORTS = [
   { name: "390x844 iPhone-sized", width: 390, height: 844, mobile: true, scale: 3 },
   { name: "412x915 large phone", width: 412, height: 915, mobile: true, scale: 3 },
   { name: "430x932 extra-large phone", width: 430, height: 932, mobile: true, scale: 3 },
+  { name: "568x320 phone landscape", width: 568, height: 320, mobile: true, scale: 2 },
+  { name: "844x390 large phone landscape", width: 844, height: 390, mobile: true, scale: 3 },
   { name: "768x1024 tablet portrait", width: 768, height: 1024, mobile: false, scale: 1 },
   { name: "900x900 breakpoint boundary", width: 900, height: 900, mobile: false, scale: 1 },
   { name: "1024x768 tablet landscape", width: 1024, height: 768, mobile: false, scale: 1 },
