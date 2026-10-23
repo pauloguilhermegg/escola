@@ -26,20 +26,25 @@ async function openViewport(browser, viewport) {
 
 async function assertNoHorizontalOverflow(page, width) {
   const measurements = await page.evaluate(() => ({
-    viewport: window.innerWidth,
+    layoutViewport: window.innerWidth,
+    visualViewport: window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth,
     html: document.documentElement.scrollWidth,
     body: document.body ? document.body.scrollWidth : 0,
     client: document.documentElement.clientWidth
   }));
+  const route = page.url();
 
-  expect(measurements.viewport, "Browser viewport should match the emulated device width").toBe(width);
+  expect(
+    measurements.visualViewport,
+    `Visual viewport should match the emulated width at ${route}: ${JSON.stringify(measurements)}`
+  ).toBe(width);
   expect(
     measurements.html,
-    `document width must not overflow: viewport=${width}px, html=${measurements.html}px, body=${measurements.body}px`
+    `document width must not overflow at ${route}: expected <= ${width}px, html=${measurements.html}px, body=${measurements.body}px, layoutViewport=${measurements.layoutViewport}px`
   ).toBeLessThanOrEqual(width + 1);
   expect(
     measurements.client,
-    `document client width should not exceed the viewport: ${JSON.stringify(measurements)}`
+    `document client width should not exceed the emulated viewport at ${route}: ${JSON.stringify(measurements)}`
   ).toBeLessThanOrEqual(width + 1);
 }
 
