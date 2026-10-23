@@ -16,3 +16,89 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Evidence-led section for the school presentation. */
+.demo-visual-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.evidence-section {
+  scroll-margin-top: 90px;
+}
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.evidence-card {
+  min-width: 0;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(34, 74, 112, .05);
+}
+.evidence-kicker {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.evidence-card > strong {
+  display: block;
+  color: var(--blue2);
+  font-size: clamp(1.8rem, 3.5vw, 2.45rem);
+  letter-spacing: -.04em;
+  line-height: 1.15;
+}
+.evidence-card p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.evidence-card-highlight {
+  border-color: #b8d8f5;
+  background: #eef7ff;
+}
+.evidence-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.72);
+}
+.evidence-source p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.evidence-source a {
+  color: var(--blue2);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .evidence-grid {
+    grid-template-columns: 1fr;
+  }
+  .evidence-source {
+    grid-template-columns: 1fr;
+  }
+}
