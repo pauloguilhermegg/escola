@@ -213,7 +213,7 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 | Favoritos                                                               | ✅    | —          | —     |
 | Busca global                                                            | ✅    | —          | —     |
 | Radar do Futuro (oportunidades)                                         | ✅    | —          | —     |
-| Publicar / editar / remover conteúdos                                   | —     | ✅         | —     |
+| Publicar e remover conteúdos                                            | —     | ✅         | —     |
 | Criar / remover exercícios                                              | —     | ✅         | —     |
 | Criar / remover avisos                                                  | —     | ✅         | —     |
 | Conteúdo aparece automaticamente para aluno                             | —     | ✅ (fluxo) | —     |
@@ -323,8 +323,8 @@ Ele verifica a sintaxe dos arquivos JavaScript e dos scripts embutidos nas pági
 
 ## Observação acadêmica
 
-- Conteúdos, exercícios, nomes, oportunidades do “Radar do Futuro”, bolsas e cursos citados no protótipo são **exemplos didáticos / demonstrativos**.
-- Em produção, o “Radar do Futuro” **deveria** linkar apenas fontes oficiais e verificadas (ex.: portais do governo, instituições públicas, plataformas consolidadas).
+- Conteúdos, exercícios, nomes e registros educacionais são demonstrativos. O “Radar do Futuro” oferece links para páginas oficiais ou de referência, mas não monitora se editais e inscrições estão abertos.
+- A lista de fontes é intencionalmente inicial: confirme regras, prazos, faixa etária e elegibilidade diretamente em cada instituição antes de compartilhar ou participar. Os links externos podem mudar e devem ser revistos periodicamente.
 - Qualquer menção a plataformas reais (Khan Academy, OBMEP, FIES etc.) neste README é apenas ilustrativa de **onde o aluno poderia encontrar oportunidades reais**.
 
 ---
