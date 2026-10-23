@@ -17,7 +17,9 @@
   <script>
 const user=Auth.requireRole('professor');
 let db=Store.get();
-const teacherSubjects=db.subjects.filter(s=>s.teacher===user.name);
+const assignedSubjects=db.subjects.filter(s=>String(s.teacher||'').trim().toLowerCase()===String(user.name||'').trim().toLowerCase());
+const hasAssignedSubjects=assignedSubjects.length>0;
+const teacherSubjects=hasAssignedSubjects?assignedSubjects:db.subjects.slice(0,3);
 const pageTitle=`<div class="page-title">
   <div>
     <h1>Olá, ${esc(user.name.split(' ')[0])} 👋</h1>
@@ -71,7 +73,7 @@ const recentContents=`<section class="panel">
 
 const disciplines=teacherSubjects.length>0
   ?`<section class="panel">
-    <div class="panel-head"><h2>Suas disciplinas</h2></div>
+    <div class="panel-head"><h2>${hasAssignedSubjects ? "Suas disciplinas" : "Disciplinas demonstrativas"}</h2></div>${hasAssignedSubjects ? "" : '<p class="small-muted">A conta de professor de demonstração ainda não está vinculada a uma disciplina específica; exibimos exemplos para que a tela não fique vazia.</p>'}
     <div class="grid-2">
       ${teacherSubjects.map(s=>{
         const sContents=db.contents.filter(c=>c.subjectId===s.id).length;
