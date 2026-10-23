@@ -105,15 +105,6 @@ const ProfessorUI = {
   }
 };
 
-function toggleProfessorNavigation(button) {
-  const navigation = document.getElementById("professorNavigation");
-  if (!navigation || !button) return;
-  const open = !navigation.classList.contains("mobile-open");
-  navigation.classList.toggle("mobile-open", open);
-  button.setAttribute("aria-expanded", open ? "true" : "false");
-  button.setAttribute("aria-label", open ? "Fechar menu de navegação" : "Abrir menu de navegação");
-}
-
 function createDemoRecordId(prefix, collection) {
   const records = Array.isArray(collection) ? collection : [];
   const existing = new Set(records.map((item) => item && item.id).filter(Boolean));
