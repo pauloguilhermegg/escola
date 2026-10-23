@@ -129,3 +129,20 @@ function modal(title, body, requestedId) {
   });
   return overlay;
 }
+
+function closeModal() {
+  const overlays = document.querySelectorAll(".modal-backdrop");
+  const overlay = overlays.length ? overlays[overlays.length - 1] : null;
+  if (!overlay) return false;
+
+  const closeButton = overlay.querySelector(".panel-head button[aria-label='Fechar janela']");
+  if (closeButton) {
+    closeButton.click();
+    return true;
+  }
+
+  // Defensive fallback for older modal markup; prefer the close control so
+  // listeners and focus restoration are not skipped.
+  overlay.remove();
+  return true;
+}
