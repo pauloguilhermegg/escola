@@ -83,16 +83,12 @@
                 .join("")
             : '<div class="empty">Nenhum conteúdo para esta disciplina.</div>'
         }</div>`;
-        const materiaisHtml = `<div id="mat-tab" class="tab-panel">${
-          mats.length
-            ? `<div class="announcement-list">${mats
-                .map((m) => {
-                  const c = db.contents.find((x) => x.id === m.contentId);
-                  return `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase() === "pdf" ? "pdf" : m.type.toLowerCase() === "resumo" ? "resumo" : m.type.toLowerCase() === "apresentação" || m.type.toLowerCase() === "slide" ? "slide" : m.type.toLowerCase() === "vídeo" ? "video" : "texto"}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)} ${c ? "• " + esc(c.title) : ""}</small></div><span class="go" aria-hidden="true">↗</span></div>`;
-                })
-                .join("")}</div>`
-            : '<div class="empty">Nenhum material complementar associado ainda.</div>'
-        }</div>`;
+        const materiaisHtml = \`<div id="mat-tab" class="tab-panel">\${mats.length
+          ? \`<div class="announcement-list">\${mats.map((material) => {
+              const related = db.contents.find((item) => item.id === material.contentId);
+              return materialCard(material, db, related ? related.title : "");
+            }).join("")}</div>\`
+          : '<div class="empty">Nenhum material complementar associado ainda.</div>'}</div>\`;
         const exerciciosHtml = `<div id="ex-tab" class="tab-panel">${es.length ? `<div class="announcement-list">${es.map((e) => { const progress = Progress.get()[e.id] || {}; return `<div class="list-row"><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${progress.done ? "Concluído corretamente ✓" : progress.attempted ? "Tentativa registrada — você pode tentar novamente" : "Disponível para praticar"}</small></div><a class="btn btn-secondary" href="exercicios.html?exercise=${encodeURIComponent(e.id)}">Resolver</a></div>`; }).join("")}</div>` : '<div class="empty">Nenhum exercício cadastrado ainda.</div>'}</div>`;
         const avisosHtml = `<div id="av-tab" class="tab-panel">${an.length ? `<div class="announcement-list">${an.map((a) => `<div class="list-row"><span class="dot dot-orange" aria-hidden="true"></span><div class="row-main"><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small><div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div></div></div>`).join("")}</div>` : '<div class="empty">Nenhum aviso para esta disciplina.</div>'}</div>`;
         modal(
