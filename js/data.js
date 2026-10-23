@@ -354,13 +354,13 @@ const SEED_DATA = {
       contentId: "c6",
       type: "Apresentação",
       title: "Aula de apoio sobre fotossíntese",
-      url: "https://pt.khanacademy.org/science/biology/photosynthesis-in-plants/introduction-to-stages-of-photosynthesis",
+      url: "https://pt.khanacademy.org/science/biology/photosynthesis-in-plants",
     },
     {
       id: "m4",
       contentId: "c8",
       type: "Vídeo",
-      title: "Vídeo sobre feudalismo (exemplo ainda sem link)",
+      title: "Material complementar sobre feudalismo (link a adicionar)",
       url: "#",
     },
     {
