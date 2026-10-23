@@ -21,11 +21,11 @@
         ["usuarios", "♙", "Usuários"],
         ["conteudos-admin", "▤", "Conteúdos"],
       ];
-      document.body.innerHTML = `<div class="app-shell">
+      document.body.innerHTML = `<a class="skip-link" href="#main">Pular para o conteúdo principal</a><div class="app-shell">
 <header class="app-header"><a class="brand" href="../index.html"><span class="brand-mark">PS</span><span>Ponte do Saber</span></a><div style="display:flex;align-items:center;gap:12px"><button class="app-sidebar-toggle mobile-nav-toggle" type="button" aria-controls="appSidebar" aria-expanded="false" onclick="toggleMobileSidebar(this)" aria-label="Abrir menu de navegação">☰ Menu</button><div style="text-align:right"><b style="font-size:13px">${esc(user.name)}</b><small style="display:block;color:#718698;font-size:10px;text-transform:capitalize">Administrador</small></div><button class="btn btn-secondary" onclick="Auth.logout()">Sair</button></div></header>
 <div class="app-body">
 <aside class="sidebar" id="appSidebar" role="navigation" aria-label="Menu do administrador"><div class="eyebrow" style="padding:0 12px">MENU</div><nav>${adminLinks.map(([k, i, t]) => `<a class="${k === "usuarios" ? "active" : ""}" href="${k === "conteudos-admin" ? "conteudos-admin.html" : k === "usuarios" ? "usuarios.html" : "admin.html"}"><span>${i}</span>${t}</a>`).join("")}</nav></aside>
-<main class="main">
+<main class="main" id="main" tabindex="-1">
   <div class="page-title"><div><h1>Usuários</h1><p>Visão administrativa do protótipo. Em produção, senhas seriam hashadas e controladas por autenticação segura.</p></div><span class="chip orange">Dados demonstrativos</span></div>
   <div class="demo-banner" style="margin-bottom:14px"><span aria-hidden="true">⚠️</span><div>Neste M.G.B escolar, as senhas são apenas demonstrativas (123456). Em uma versão real: senhas com hash (bcrypt/argon2), autenticação multifator, tokens seguros, recuperação de conta e conformidade com a LGPD.</div></div>
   <div class="panel">
