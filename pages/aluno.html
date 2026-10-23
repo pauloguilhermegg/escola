@@ -212,14 +212,26 @@ ${summary}
             return;
           }
 
-          savedUser.name = name;
-          savedUser.onboardingCompleted = true;
-          Store.set(db);
-          Store.setSession(savedUser);
+          const nextDb = Store.clone(db);
+          const nextUser = nextDb.users.find((item) => item.id === user.id);
+          if (!nextUser) {
+            error.textContent = "Não foi possível localizar seu perfil. Recarregue a página e tente novamente.";
+            return;
+          }
+          nextUser.name = name;
+          nextUser.onboardingCompleted = true;
+          if (!Store.set(nextDb)) {
+            error.textContent = "O navegador bloqueou o armazenamento. Seu nome não foi salvo; tente novamente em um navegador que permita dados locais.";
+            return;
+          }
+          if (!Store.setSession(nextUser)) {
+            error.textContent = "Seu nome foi salvo, mas a sessão não pôde ser atualizada. Saia e entre novamente para continuar.";
+            return;
+          }
 
           const firstNameTarget = document.querySelector(".page-title h1");
           if (firstNameTarget) {
-            firstNameTarget.innerHTML = `Olá, ${esc(name.split(" ")[0])} 👋`;
+            firstNameTarget.textContent = `Olá, ${name.split(" ")[0]} 👋`;
           }
 
           overlay.classList.add("closing");
