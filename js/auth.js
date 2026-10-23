@@ -11,7 +11,9 @@ const Auth = {
       String(item.password || "") === suppliedPassword
     );
     if (!user) return null;
-    Store.setSession(user);
+    if (!Store.setSession(user)) {
+      return { error: "O navegador bloqueou o armazenamento; não é possível manter a sessão nesta demonstração." };
+    }
     return this.current();
   },
 
