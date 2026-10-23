@@ -78,6 +78,11 @@
           toast("Não foi possível preparar a remoção. Atualize a página e tente novamente.");
           return;
         }
+        if (deletion.database.exercises.some((item) => item.contentId === id) ||
+            deletion.database.materials.some((item) => item.contentId === id)) {
+          toast("A remoção foi cancelada porque ainda existem referências vinculadas.");
+          return;
+        }
         const relatedCount = deletion.removedMaterials + deletion.removedExercises;
         const confirmation = relatedCount
           ? "Remover este conteúdo e também " + deletion.removedMaterials + " material(is) e " + deletion.removedExercises + " exercício(s) vinculado(s)?"
