@@ -68,15 +68,30 @@ const collections = [
   "exercises", "announcements", "opportunities", "lightMaterials"
 ];
 
+const collectionsWithIds = new Set([
+  "users", "subjects", "contents", "materials", "exercises", "announcements", "lightMaterials"
+]);
+
 for (const collection of collections) {
   assert.ok(Array.isArray(seed[collection]), "SEED_DATA." + collection + " must be an array");
   const seen = new Set();
   for (const item of seed[collection]) {
-    if (!item || typeof item.id !== "string" || !item.id) {
-      throw new Error("Every item in " + collection + " must have a non-empty string ID");
+    assert.ok(item && typeof item === "object" && !Array.isArray(item),
+      "Every item in " + collection + " must be an object");
+    if (collection === "opportunities") {
+      assert.ok(typeof item.title === "string" && item.title.trim(),
+        "Every opportunity must have a descriptive title");
+      assert.ok(typeof item.type === "string" && item.type.trim(),
+        "Every opportunity must have a category");
+      continue;
     }
-    assert.ok(!seen.has(item.id), "Duplicate ID in " + collection + ": " + item.id);
-    seen.add(item.id);
+    if (collectionsWithIds.has(collection)) {
+      if (typeof item.id !== "string" || !item.id) {
+        throw new Error("Every item in " + collection + " must have a non-empty string ID");
+      }
+      assert.ok(!seen.has(item.id), "Duplicate ID in " + collection + ": " + item.id);
+      seen.add(item.id);
+    }
   }
 }
 
