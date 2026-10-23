@@ -248,7 +248,7 @@ assert.equal(fallbackStore.get().subjects.length, seed.subjects.length,
 const authSource = fs.readFileSync(path.join(root, "js", "auth.js"), "utf8");
 const authContext = { window: { localStorage: makeMemoryStorage() } };
 const authEngine = vm.runInNewContext(
-  dataSource + "\n" + storageSource + "\n" + authSource + "\\n;({ Store, Auth })",
+  dataSource + "\n" + storageSource + "\n" + authSource + "\n;({ Store, Auth })",
   authContext,
   { filename: "auth-behavior-check", timeout: 1000 }
 );
