@@ -54,7 +54,9 @@ const Auth = {
     if (!Store.set(db)) {
       return { error: "O navegador não conseguiu salvar a conta. Verifique o armazenamento e tente novamente." };
     }
-    Store.setSession(user);
+    if (!Store.setSession(user)) {
+      return { error: "A conta demonstrativa foi salva, mas a sessão não pôde ser iniciada. Tente entrar pela tela de login." };
+    }
     return this.current();
   },
 
