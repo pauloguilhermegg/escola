@@ -64,11 +64,25 @@
         );
       }
       function removeC(id) {
-        if (!confirm("Remover este conteúdo do protótipo?")) return;
-        db.contents = db.contents.filter((x) => x.id !== id);
-        Store.set(db);
-        toast("Conteúdo removido.");
-        setTimeout(() => render(), 500);
+        const target = db.contents.find((item) => item.id === id);
+        if (!target) {
+          toast("Este conteúdo não está mais disponível.");
+          return;
+        }
+        if (!confirm("Remover este conteúdo, seus materiais vinculados e os exercícios associados?")) return;
+
+        const nextDb = Store.clone(db);
+        nextDb.contents = nextDb.contents.filter((item) => item.id !== id);
+        nextDb.materials = (nextDb.materials || []).filter((item) => item.contentId !== id);
+        nextDb.exercises = nextDb.exercises.filter((item) => item.contentId !== id);
+
+        if (!Store.set(nextDb)) {
+          toast("O navegador bloqueou o armazenamento. Nenhuma alteração durável foi confirmada.");
+          return;
+        }
+        db = nextDb;
+        toast("Conteúdo e itens vinculados removidos.");
+        render();
       }
       render();
     </script>
