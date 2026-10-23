@@ -347,28 +347,28 @@ const SEED_DATA = {
     },
   ],
   materials: [
-    { id: "m1", contentId: "c1", type: "Resumo", title: "Resumo de Função do 1º grau", url: "#" },
-    { id: "m2", contentId: "c1", type: "PDF", title: "Apostila com exercícios extras", url: "#" },
+    { id: "m1", contentId: "c1", type: "Referência externa", title: "Estudo de função afim", url: "https://pt.khanacademy.org/mission/math" },
+    { id: "m2", contentId: "c1", type: "Exercícios", title: "Exercícios e materiais de Matemática", url: "https://www.obmep.org.br/" },
     {
       id: "m3",
       contentId: "c6",
       type: "Apresentação",
-      title: "Slides sobre Fotossíntese",
-      url: "#",
+      title: "Aula de apoio sobre fotossíntese",
+      url: "https://pt.khanacademy.org/science/biology/photosynthesis-in-plants/introduction-to-stages-of-photosynthesis",
     },
     {
       id: "m4",
       contentId: "c8",
       type: "Vídeo",
-      title: "Vídeo curto sobre feudalismo (demonstração)",
+      title: "Vídeo sobre feudalismo (exemplo ainda sem link)",
       url: "#",
     },
     {
       id: "m5",
       contentId: "c9",
       type: "Texto complementar",
-      title: "Texto sobre desigualdade no Brasil",
-      url: "#",
+      title: "Dados do IBGE sobre desigualdades sociais",
+      url: "https://educa.ibge.gov.br/jovens/materias-especiais/23113-a-educacao-no-brasil-entre-metas-e-desigualdades.html",
     },
   ],
   exercises: [
@@ -777,13 +777,13 @@ const SEED_DATA = {
   ],
   opportunities: [
     {
-      title: "Curso gratuito de programação (Iniciantes)",
+      title: "Cursos introdutórios de programação",
       type: "Curso",
       text: "Comece com atividades e cursos introdutórios de ciência da computação. Consulte a disponibilidade e escolha um curso adequado à sua etapa de estudo.",
-      links: [{ label: "Explorar cursos gratuitos", url: "https://studio.code.org/courses" }],
+      links: [{ label: "Explorar cursos gratuitos", url: "https://studio.code.org/br/catalog?marketingInitiative=csf" }],
     },
     {
-      title: "Olimpíadas acadêmicas 2026",
+      title: "Olimpíadas acadêmicas",
       type: "Oportunidade",
       text: "A OBMEP oferece regulamento, calendário, provas anteriores e materiais de estudo. Cada olimpíada tem regras e cronogramas próprios; confirme os editais antes de se inscrever.",
       links: [{ label: "Consultar site oficial da OBMEP", url: "https://www.obmep.org.br/" }],
@@ -801,13 +801,13 @@ const SEED_DATA = {
       title: "Plataformas gratuitas de aprendizagem",
       type: "Recurso",
       text: "A Khan Academy Brasil reúne conteúdos e exercícios gratuitos. Confira a disciplina, a etapa escolar e os recursos disponíveis para sua necessidade.",
-      links: [{ label: "Explorar Khan Academy Brasil", url: "https://pt.khanacademy.org/brasil" }],
+      links: [{ label: "Explorar Khan Academy Brasil", url: "https://pt.khanacademy.org/" }],
     },
     {
       title: "Capacitação em tecnologia",
       type: "Curso",
       text: "O programa Caminho Digital apresenta cursos gratuitos de habilidades digitais e tecnologia. Leia os requisitos e a política de privacidade do portal antes de se cadastrar.",
-      links: [{ label: "Consultar cursos do Caminho Digital", url: "https://www.gov.br/pt-br/servicos/inscrever-em-curso-do-caminho-digital?id=12303&origem=servico" }],
+      links: [{ label: "Consultar cursos do Caminho Digital", url: "https://www.gov.br/pt-br/servicos/inscrever-em-curso-do-caminho-digital" }],
     },
     {
       title: "Programas de intercâmbio estudantil",
