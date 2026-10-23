@@ -16,7 +16,10 @@
     <script src="../js/professor.js"></script>
     <script>
       const user = Auth.requireRole("professor");
-      if (!user) throw new Error("Sessão de professor necessária.");
+      if (!user) {
+        document.body.textContent = "Sessão de professor necessária. Redirecionando para o login…";
+        throw new Error("Sessão de professor necessária.");
+      }
       let db = Store.get();
       const rows = db.exercises
         .slice()
