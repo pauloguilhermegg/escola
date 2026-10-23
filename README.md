@@ -294,6 +294,7 @@ O Ponte do Saber é um protótipo estático para demonstrar uma ideia em sala de
 - A base de demonstração, as contas de exemplo e a lógica do navegador podem ser inspecionadas e alteradas por qualquer pessoa com acesso à página.
 - As senhas das contas demonstrativas ficam em texto simples no conjunto de dados do protótipo. A sessão não repete a senha, mas isso **não** equivale a autenticação segura.
 - O formulário de criação de conta guarda o perfil e a senha demonstrativos apenas no armazenamento do navegador. Não use credenciais reais; limpar os dados do site remove essa persistência.
+- O formulário de cadastro aceita somente e-mails fictícios terminados em `@example.test`, além de avisar que o nome também deve ser fictício. As contas predefinidas continuam sendo exemplos locais.
 - A separação local de progresso e favoritos por perfil reduz mistura acidental em um mesmo navegador. Não é uma barreira de segurança contra alguém que inspecione ou edite o armazenamento.
 - Se o navegador bloquear o armazenamento, o projeto usa uma alternativa temporária em memória. Nesse cenário, os dados podem desaparecer ao navegar ou recarregar.
 - O site não deve ser usado para notas oficiais, frequência, comunicação institucional ou acompanhamento real de estudantes.
