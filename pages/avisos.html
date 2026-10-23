@@ -39,11 +39,20 @@
 </div>`;
       document.body.innerHTML = ProfessorUI.layout(user, content, "avisos");
       function removeA(id) {
-        if (!confirm("Remover este aviso?")) return;
-        db.announcements = db.announcements.filter((x) => x.id !== id);
-        Store.set(db);
+        if (!db.announcements.some((item) => item.id === id)) {
+          toast("Este aviso não está mais disponível.");
+          return;
+        }
+        if (!confirm("Remover este aviso da demonstração?")) return;
+        const nextDb = Store.clone(db);
+        nextDb.announcements = nextDb.announcements.filter((item) => item.id !== id);
+        if (!Store.set(nextDb)) {
+          toast("O navegador bloqueou o armazenamento. A remoção não foi confirmada de forma durável.");
+          return;
+        }
+        db = nextDb;
         toast("Aviso removido.");
-        setTimeout(() => location.reload(), 500);
+        window.setTimeout(() => window.location.reload(), 450);
       }
     </script>
   </body>
