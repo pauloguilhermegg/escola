@@ -12,6 +12,7 @@ O objetivo é demonstrar, por meio de uma solução tecnológica, como uma plata
 
 - [Ideia central](#ideia-central)
 - [Objetivo social](#objetivo-social)
+- [Evidências sobre desigualdade educacional](#evidências-sobre-desigualdade-educacional)
 - [Tecnologias](#tecnologias)
 - [Estrutura de pastas](#estrutura-de-pastas)
 - [Como executar](#como-executar)
@@ -53,6 +54,15 @@ O Ponte do Saber propõe uma ferramenta digital simples com esses princípios:
 - 🎯 autonomia do aluno
 
 O sistema **não promete resolver completamente a desigualdade educacional**. Ele é apresentado como **ferramenta complementar** de apoio à educação.
+
+### Evidências sobre desigualdade educacional
+
+A página inicial agora contextualiza a proposta com dados nacionais do IBGE referentes a 2024: entre pessoas de 18 a 29 anos, a média de anos de estudo foi de **10,6** no quartil de menor rendimento domiciliar per capita e **13,5** no quartil de maior rendimento. A diferença de **2,9 anos** é um cálculo simples entre essas médias.
+
+Fonte: [IBGE — A Educação no Brasil: entre metas e desigualdades](https://educa.ibge.gov.br/jovens/materias-especiais/23113-a-educacao-no-brasil-entre-metas-e-desigualdades.html).
+
+Esses números são nacionais, não dados da escola, e não demonstram que o site provoque determinada melhora na aprendizagem. Eles ajudam a contextualizar o problema social, sem exagerar o impacto esperado da proposta.
+
 
 ---
 
