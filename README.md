@@ -12,6 +12,7 @@ O objetivo é demonstrar, por meio de uma solução tecnológica, como uma plata
 
 - [Ideia central](#ideia-central)
 - [Objetivo social](#objetivo-social)
+- [Evidências sobre desigualdade educacional](#evidências-sobre-desigualdade-educacional)
 - [Tecnologias](#tecnologias)
 - [Estrutura de pastas](#estrutura-de-pastas)
 - [Como executar](#como-executar)
@@ -53,6 +54,15 @@ O Ponte do Saber propõe uma ferramenta digital simples com esses princípios:
 - 🎯 autonomia do aluno
 
 O sistema **não promete resolver completamente a desigualdade educacional**. Ele é apresentado como **ferramenta complementar** de apoio à educação.
+
+### Evidências sobre desigualdade educacional
+
+A página inicial agora contextualiza a proposta com dados nacionais do IBGE referentes a 2024: entre pessoas de 18 a 29 anos, a média de anos de estudo foi de **10,6** no quartil de menor rendimento domiciliar per capita e **13,5** no quartil de maior rendimento. A diferença de **2,9 anos** é um cálculo simples entre essas médias.
+
+Fonte: [IBGE — A Educação no Brasil: entre metas e desigualdades](https://educa.ibge.gov.br/jovens/materias-especiais/23113-a-educacao-no-brasil-entre-metas-e-desigualdades.html).
+
+Esses números são nacionais, não dados da escola, e não demonstram que o site provoque determinada melhora na aprendizagem. Eles ajudam a contextualizar o problema social, sem exagerar o impacto esperado da proposta.
+
 
 ---
 
@@ -116,15 +126,9 @@ A arquitetura foi organizada para que **substituir o `localStorage` por Firebase
 
 ## Como executar
 
-### Opção 1 — Simples (direto no navegador)
+### Opção 1 — Servidor local simples (recomendado)
 
-Basta abrir o arquivo `index.html` em qualquer navegador moderno.
-
-> 💡 Em alguns navegadores, abrir por `file://` já funciona 100% para um M.G.B escolar.
-
-### Opção 2 — Servidor local simples (recomendado)
-
-Qualquer servidor estático resolve. Exemplos:
+Use um servidor estático local para que todas as páginas tenham uma origem consistente e o armazenamento do navegador funcione de forma previsível. Exemplos:
 
 **Python 3:**
 
@@ -294,6 +298,7 @@ O Ponte do Saber é um protótipo estático para demonstrar uma ideia em sala de
 - A base de demonstração, as contas de exemplo e a lógica do navegador podem ser inspecionadas e alteradas por qualquer pessoa com acesso à página.
 - As senhas das contas demonstrativas ficam em texto simples no conjunto de dados do protótipo. A sessão não repete a senha, mas isso **não** equivale a autenticação segura.
 - O formulário de criação de conta guarda o perfil e a senha demonstrativos apenas no armazenamento do navegador. Não use credenciais reais; limpar os dados do site remove essa persistência.
+- O formulário de cadastro aceita somente e-mails fictícios terminados em `@example.test`, além de avisar que o nome também deve ser fictício. As contas predefinidas continuam sendo exemplos locais.
 - A separação local de progresso e favoritos por perfil reduz mistura acidental em um mesmo navegador. Não é uma barreira de segurança contra alguém que inspecione ou edite o armazenamento.
 - Se o navegador bloquear o armazenamento, o projeto usa uma alternativa temporária em memória. Nesse cenário, os dados podem desaparecer ao navegar ou recarregar.
 - O site não deve ser usado para notas oficiais, frequência, comunicação institucional ou acompanhamento real de estudantes.

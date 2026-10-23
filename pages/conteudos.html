@@ -16,6 +16,10 @@
     <script src="../js/professor.js"></script>
     <script>
       const user = Auth.requireRole("professor");
+      if (!user) {
+        document.body.textContent = "Sessão de professor necessária. Redirecionando para o login…";
+        throw new Error("Sessão de professor necessária.");
+      }
       let db = Store.get();
       function render() {
         const rows = db.contents
@@ -57,18 +61,47 @@
           );
       }
       function view(id) {
-        const c = db.contents.find((x) => x.id === id);
+        const c = db.contents.find((item) => item.id === id);
+        if (!c) {
+          toast("Este conteúdo não está mais disponível.");
+          return;
+        }
         modal(
           c.title,
-          `<p class="small-muted">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="document.querySelector('.modal-backdrop').remove()">Fechar</button></div>`
+          `<p class="small-muted">${esc(subj(db, c.subjectId).name).replace(/</g, "&lt;")} • ${esc(c.term)} • ${esc(c.author || user.name)}</p><article class="detail-content">${esc(c.body)}</article><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Fechar</button></div>`
         );
       }
       function removeC(id) {
-        if (!confirm("Remover este conteúdo do protótipo?")) return;
-        db.contents = db.contents.filter((x) => x.id !== id);
-        Store.set(db);
-        toast("Conteúdo removido.");
-        setTimeout(() => render(), 500);
+        const target = db.contents.find((item) => item.id === id);
+        if (!target) {
+          toast("Este conteúdo não está mais disponível.");
+          return;
+        }
+        const deletion = Store.removeContentCascade(db, id);
+        if (!deletion) {
+          toast("Não foi possível preparar a remoção. Atualize a página e tente novamente.");
+          return;
+        }
+        if (deletion.database.exercises.some((item) => item.contentId === id) ||
+            deletion.database.materials.some((item) => item.contentId === id)) {
+          toast("A remoção foi cancelada porque ainda existem referências vinculadas.");
+          return;
+        }
+        const relatedCount = deletion.removedMaterials + deletion.removedExercises;
+        const confirmation = relatedCount
+          ? "Remover este conteúdo e também " + deletion.removedMaterials + " material(is) e " + deletion.removedExercises + " exercício(s) vinculado(s)?"
+          : "Remover este conteúdo do protótipo?";
+        if (!confirm(confirmation)) return;
+
+        if (!Store.set(deletion.database)) {
+          toast("O navegador bloqueou o armazenamento. Nenhuma alteração durável foi confirmada.");
+          return;
+        }
+        db = deletion.database;
+        toast(relatedCount
+          ? "Conteúdo e itens vinculados removidos."
+          : "Conteúdo removido.");
+        render();
       }
       render();
     </script>

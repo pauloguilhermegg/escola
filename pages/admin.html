@@ -2,17 +2,17 @@
 const user=Auth.requireRole('admin');
 const db=Store.get();
 const adminLinks=[['inicio','⌂','Painel'],['usuarios','♙','Usuários'],['conteudos-admin','▤','Conteúdos']];
-function layoutAdmin(content,active){return `<div class="app-shell">
+function layoutAdmin(content,active){return `<a class="skip-link" href="#main">Pular para o conteúdo principal</a><div class="app-shell">
 <header class="app-header" role="banner">
   <a class="brand" href="../index.html" aria-label="Voltar ao início"><span class="brand-mark" aria-hidden="true">PS</span><span>Ponte do Saber</span></a>
   <div style="display:flex;align-items:center;gap:12px">
-    <button class="app-sidebar-toggle mobile-nav-toggle" onclick="document.querySelector('.sidebar').classList.toggle('mobile-open')" aria-label="Abrir menu">☰ Menu</button>
+    <button class="app-sidebar-toggle mobile-nav-toggle" type="button" aria-controls="appSidebar" aria-expanded="false" onclick="toggleMobileSidebar(this)" aria-label="Abrir menu de navegação">☰ Menu</button>
     <div style="text-align:right"><b style="font-size:13px">${esc(user.name)}</b><small style="display:block;color:#718698;font-size:10px;text-transform:capitalize">Administrador</small></div>
     <button class="btn btn-secondary" onclick="Auth.logout()">Sair</button>
   </div>
 </header>
 <div class="app-body">
-  <aside class="sidebar" role="navigation" aria-label="Menu do administrador">
+  <aside class="sidebar" id="appSidebar" role="navigation" aria-label="Menu do administrador">
     <div class="eyebrow" style="padding:0 12px">MENU</div>
     <nav>${adminLinks.map(([k,i,t])=>`<a class="${active===k?'active':''}" href="${k==='conteudos-admin'?'conteudos-admin.html':k==='usuarios'?'usuarios.html':'admin.html'}" aria-label="${t}"><span aria-hidden="true">${i}</span>${t}</a>`).join('')}</nav>
     <div style="margin-top:30px;padding:12px;font-size:11px;color:#7a8e9d;line-height:1.6">

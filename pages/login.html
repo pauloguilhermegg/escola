@@ -33,8 +33,8 @@
         </div>
         <div class="field">
           <label for="email">E-mail</label>
-          <input id="email" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="voce@exemplo.com" aria-describedby="emailHelp" />
-          <small id="emailHelp" class="small-muted">Use uma conta de demonstração ou dados fictícios.</small>
+          <input id="email" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="estudante@example.test" aria-describedby="emailHelp" />
+          <small id="emailHelp" class="small-muted">Para criar uma conta, use um e-mail fictício terminado em @example.test. Nunca informe e-mail ou senha reais.</small>
         </div>
         <div class="field">
           <label for="password">Senha</label>
@@ -108,7 +108,7 @@
           var signup = mode === "signup";
           title.textContent = signup ? "Criar conta de demonstração" : "Entrar no protótipo";
           description.textContent = signup
-            ? "Crie um perfil local para explorar a experiência de estudante. Use apenas dados fictícios."
+            ? "Crie um perfil local para explorar a experiência de estudante. Use um nome fictício e um e-mail terminado em @example.test; dados pessoais reais são recusados."
             : "Acesse uma conta demonstrativa para conhecer o fluxo educacional.";
           nameField.hidden = !signup;
           confirmField.hidden = !signup;

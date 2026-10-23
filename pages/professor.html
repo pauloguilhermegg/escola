@@ -16,6 +16,10 @@
   <script src="../js/professor.js"></script>
   <script>
 const user=Auth.requireRole('professor');
+if (!user) {
+  document.body.textContent = 'Sessão de professor necessária. Redirecionando para o login…';
+  throw new Error('Sessão de professor necessária.');
+}
 let db=Store.get();
 const assignedSubjects=db.subjects.filter(s=>String(s.teacher||'').trim().toLowerCase()===String(user.name||'').trim().toLowerCase());
 const hasAssignedSubjects=assignedSubjects.length>0;

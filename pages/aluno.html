@@ -17,6 +17,10 @@
     <script src="../js/aluno.js"></script>
     <script>
       const user = Auth.requireRole("aluno");
+      if (!user) {
+        document.body.textContent = "Sessão de aluno necessária. Redirecionando para o login…";
+        throw new Error("Sessão de aluno necessária.");
+      }
       const db = Store.get();
       const icons = AlunoUI.icons;
       const totalDone = Progress.total();
@@ -212,14 +216,26 @@ ${summary}
             return;
           }
 
-          savedUser.name = name;
-          savedUser.onboardingCompleted = true;
-          Store.set(db);
-          Store.setSession(savedUser);
+          const nextDb = Store.clone(db);
+          const nextUser = nextDb.users.find((item) => item.id === user.id);
+          if (!nextUser) {
+            error.textContent = "Não foi possível localizar seu perfil. Recarregue a página e tente novamente.";
+            return;
+          }
+          nextUser.name = name;
+          nextUser.onboardingCompleted = true;
+          if (!Store.set(nextDb)) {
+            error.textContent = "O navegador bloqueou o armazenamento. Seu nome não foi salvo; tente novamente em um navegador que permita dados locais.";
+            return;
+          }
+          if (!Store.setSession(nextUser)) {
+            error.textContent = "Seu nome foi salvo, mas a sessão não pôde ser atualizada. Saia e entre novamente para continuar.";
+            return;
+          }
 
           const firstNameTarget = document.querySelector(".page-title h1");
           if (firstNameTarget) {
-            firstNameTarget.innerHTML = `Olá, ${esc(name.split(" ")[0])} 👋`;
+            firstNameTarget.textContent = `Olá, ${name.split(" ")[0]} 👋`;
           }
 
           overlay.classList.add("closing");
@@ -279,8 +295,8 @@ ${summary}
         const s = subj(db, c.subjectId);
         const mats = (db.materials || []).filter((m) => m.contentId === id);
         const matHtml = mats.length
-          ? `<div class="panel-head" style="margin-top:22px"><h2>Materiais</h2></div><div class="announcement-list">${mats.map((m) => `<div class="material-link" role="link" tabindex="0" onclick="toast('Link simulado.')"><div class="ml-ic ${m.type.toLowerCase() === "pdf" ? "pdf" : m.type.toLowerCase() === "resumo" ? "resumo" : m.type.toLowerCase() === "apresentação" || m.type.toLowerCase() === "slide" ? "slide" : m.type.toLowerCase() === "vídeo" ? "video" : "texto"}" aria-hidden="true">${m.type[0]}</div><div class="ml-txt"><strong>${esc(m.title)}</strong><small>${esc(m.type)}</small></div><span class="go" aria-hidden="true">↗</span></div>`).join("")}</div>`
-          : "";
+          ? `<div class="panel-head" style="margin-top:22px"><h2>Materiais e referências</h2></div><div class="announcement-list">${mats.map((material) => materialCard(material, db, c.title)).join("")}</div>`
+          : "";;
         modal(
           c.title,
           `<div class="small-muted" style="margin-bottom:10px">${esc(s.name)} • ${esc(c.term)} • ${esc(c.author || "Professor(a)")}</div><article class="detail-content">${esc(c.body)}</article>${matHtml}<div class="modal-actions">${AlunoUI.favoriteButton(id)}<a class="btn btn-secondary" href="disciplinas.html">Voltar</a><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}">Praticar →</a></div>`

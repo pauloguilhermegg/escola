@@ -27,7 +27,10 @@ const Auth = {
       return { error: "Informe um nome entre 2 e 60 caracteres." };
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-      return { error: "Informe um e-mail demonstrativo válido." };
+      return { error: "Informe um e-mail de demonstração válido." };
+    }
+    if (!email.endsWith("@example.test")) {
+      return { error: "Para proteger sua privacidade, use um e-mail fictício terminado em @example.test. Não cadastre um e-mail real neste protótipo." };
     }
     if (password.length < 6 || password.length > 128) {
       return { error: "A senha deve ter entre 6 e 128 caracteres." };
@@ -47,11 +50,14 @@ const Auth = {
       role: "aluno",
       onboardingCompleted: true
     };
-    db.users.push(user);
-    if (!Store.set(db)) {
+    const nextDb = Store.clone(db);
+    nextDb.users.push(user);
+    if (!Store.set(nextDb)) {
       return { error: "O navegador não conseguiu salvar a conta. Verifique o armazenamento e tente novamente." };
     }
-    Store.setSession(user);
+    if (!Store.setSession(user)) {
+      return { error: "A conta demonstrativa foi salva, mas a sessão não pôde ser iniciada. Tente entrar pela tela de login." };
+    }
     return this.current();
   },
 

@@ -110,9 +110,22 @@ for (const item of seed.exercises) {
   assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < item.options.length,
     "Exercise " + item.id + " has an invalid answer index");
 }
+const approvedMaterialHosts = new Set([
+  "pt.khanacademy.org",
+  "www.obmep.org.br",
+  "obmep.org.br",
+  "educa.ibge.gov.br"
+]);
+
 for (const item of seed.materials) {
   if (item.contentId) {
     assert.ok(contentIds.has(item.contentId), "Unknown linked content on material " + item.id);
+  }
+  if (item.url && item.url !== "#") {
+    const url = new URL(item.url);
+    assert.equal(url.protocol, "https:", "Material URLs must use HTTPS: " + item.url);
+    assert.ok(approvedMaterialHosts.has(url.hostname.toLowerCase()),
+      "Material URL host is not on the reviewed allowlist: " + url.hostname);
   }
 }
 for (const item of seed.lightMaterials) {
@@ -170,6 +183,41 @@ assert.ok(migratedOpportunities.every((opportunity) =>
   Array.isArray(opportunity.links) && opportunity.links.length > 0),
   "Older browser databases must receive the reviewed links for bundled opportunities");
 
+const cascadeInput = JSON.parse(JSON.stringify(seed));
+const cascadeTarget = cascadeInput.contents[0];
+cascadeInput.materials.push({
+  id: "quality-check-cascade-material",
+  contentId: cascadeTarget.id,
+  type: "Teste",
+  title: "Material vinculado",
+  url: "#"
+});
+cascadeInput.exercises.push({
+  id: "quality-check-cascade-exercise",
+  contentId: cascadeTarget.id,
+  subjectId: cascadeTarget.subjectId,
+  question: "Pergunta de teste vinculada ao conteúdo?",
+  options: ["Alternativa A", "Alternativa B", "Alternativa C", "Alternativa D"],
+  answer: 0,
+  explanation: "Explicação demonstrativa do teste."
+});
+const cascadeResult = simulatedStore.removeContentCascade(cascadeInput, cascadeTarget.id);
+assert.ok(cascadeResult, "An existing content item should be removable");
+assert.ok(!cascadeResult.database.contents.some((item) => item.id === cascadeTarget.id),
+  "Content deletion must remove the selected content");
+assert.ok(!cascadeResult.database.materials.some((item) => item.contentId === cascadeTarget.id),
+  "Content deletion must remove materials that reference it");
+assert.ok(!cascadeResult.database.exercises.some((item) => item.contentId === cascadeTarget.id),
+  "Content deletion must remove exercises that reference it");
+assert.equal(cascadeResult.removedMaterials,
+  cascadeInput.materials.filter((item) => item.contentId === cascadeTarget.id).length,
+  "The deletion result must accurately report removed dependent materials");
+assert.equal(cascadeResult.removedExercises,
+  cascadeInput.exercises.filter((item) => item.contentId === cascadeTarget.id).length,
+  "The deletion result must accurately report removed dependent exercises");
+assert.equal(simulatedStore.removeContentCascade(cascadeInput, "missing-content"), null,
+  "Deletion of a missing content ID must fail safely");
+
 simulatedStore.setSession({ id: "student-a", role: "aluno", name: "Student A", email: "a@example.test", password: "must-not-persist" });
 assert.equal(simulatedStore.session().password, undefined,
   "The demo session must not contain a password");
@@ -196,6 +244,35 @@ const fallbackStore = vm.runInNewContext(
 assert.equal(fallbackStore.get().subjects.length, seed.subjects.length,
   "The app should retain read access to demo data when local storage is blocked");
 
+
+const authSource = fs.readFileSync(path.join(root, "js", "auth.js"), "utf8");
+const authContext = { window: { localStorage: makeMemoryStorage() } };
+const authEngine = vm.runInNewContext(
+  dataSource + "\n" + storageSource + "\n" + authSource + "\n;({ Store, Auth })",
+  authContext,
+  { filename: "auth-behavior-check", timeout: 1000 }
+);
+const realEmailAttempt = authEngine.Auth.signup({
+  name: "Demo Student", email: "student@example.com", password: "demoPass123"
+});
+assert.ok(realEmailAttempt && realEmailAttempt.error,
+  "Sign-up must reject non-fictitious email addresses");
+const weakPasswordAttempt = authEngine.Auth.signup({
+  name: "Demo Student", email: "student@example.test", password: "123"
+});
+assert.ok(weakPasswordAttempt && weakPasswordAttempt.error,
+  "Sign-up must reject short passwords");
+const createdDemoUser = authEngine.Auth.signup({
+  name: "Demo Student", email: "student@example.test", password: "demoPass123"
+});
+assert.equal(createdDemoUser.role, "aluno", "A fictitious demo account should be created as a student");
+assert.equal(authEngine.Store.session().password, undefined,
+  "A demo session must never contain the submitted password");
+const duplicateDemoUser = authEngine.Auth.signup({
+  name: "Another Student", email: "STUDENT@example.test", password: "demoPass456"
+});
+assert.ok(duplicateDemoUser && duplicateDemoUser.error,
+  "Email comparison must be case-insensitive and reject duplicate demo profiles");
 
 const exerciseSource = fs.readFileSync(path.join(root, "js", "exercises.js"), "utf8");
 const learningContext = { window: { localStorage: makeMemoryStorage() } };
@@ -233,9 +310,59 @@ learningEngine.Store.setSession({
 assert.equal(Object.keys(learningEngine.Progress.get()).length, 0,
   "Another learner must not see this learner's exercise progress");
 
+
+const dashboardSource = fs.readFileSync(path.join(root, "js", "dashboard.js"), "utf8");
+const dashboardContext = {
+  URL,
+  window: { location: { href: "https://ponte-do-saber.example/" }, clearTimeout() {}, setTimeout() {} },
+  document: {}
+};
+const dashboardHelpers = vm.runInNewContext(
+  dashboardSource + "\n;({ trustedResourceUrl, materialCard })",
+  dashboardContext,
+  { filename: "material-link-check", timeout: 1000 }
+);
+assert.equal(dashboardHelpers.trustedResourceUrl("javascript:alert(1)"), null,
+  "Script URLs must never be accepted as study resources");
+assert.equal(dashboardHelpers.trustedResourceUrl("https://untrusted.example/resource"), null,
+  "Unreviewed hosts must not be accepted as study resources");
+assert.equal(
+  dashboardHelpers.trustedResourceUrl("https://pt.khanacademy.org/mission/math"),
+  "https://pt.khanacademy.org/mission/math",
+  "A reviewed HTTPS learning resource should be accepted"
+);
+const placeholderCard = dashboardHelpers.materialCard(
+  { title: "<script>unsafe</script>", type: "Vídeo", url: "#" }, seed, ""
+);
+assert.ok(!placeholderCard.includes("<script>unsafe</script>"),
+  "Material labels must escape user-controlled markup");
+assert.ok(placeholderCard.includes("Sem anexo"),
+  "Missing demo attachments must be labelled, not presented as fake links");
+
+
+const authUser = seed.users.find((item) => item.role === "aluno");
+const signupSource = fs.readFileSync(path.join(root, "js", "auth.js"), "utf8");
+assert.ok(signupSource.includes('!email.endsWith("@example.test")'),
+  "The demo must refuse non-fictitious email addresses");
+assert.ok(signupSource.includes("const nextDb = Store.clone(db)"),
+  "Sign-up must prepare a copy before writing changes");
+
+const contentPage = fs.readFileSync(path.join(root, "pages", "conteudos.html"), "utf8");
+assert.ok(contentPage.includes("Store.removeContentCascade(db, id)"),
+  "Content removal must use the tested cascade helper");
+assert.ok(contentPage.includes("Store.set(deletion.database)"),
+  "Content removal must check persistence before reporting success");
+
+const teacherSource = fs.readFileSync(path.join(root, "js", "professor.js"), "utf8");
+assert.ok(teacherSource.includes("newContentFlow") && teacherSource.includes("newExerciseFlow") &&
+  teacherSource.includes("newNoticeFlow"),
+  "Teacher workflows for content, exercise and notice creation must be present");
+assert.ok(teacherSource.includes("Store.clone(db)"),
+  "Teacher publishing must use copy-before-write to avoid false in-memory changes");
+
 console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Behavior checks passed: storage migration, profile isolation, blocked-storage fallback and exercise retries.");
-console.log("Local references, demo data, official source links, storage migration and per-profile isolation are valid.");
+console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, exercise retries and safe material links.");
+console.log("Local references, demo data, official source links, storage migration, dependent-record deletion, per-profile isolation and material URLs are valid.");
