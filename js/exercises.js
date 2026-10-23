@@ -32,8 +32,11 @@ const Progress = {
     Store.clearUserData(this.key);
   },
 
-  total() {
-    return Object.values(this.get()).filter((item) => item && item.done).length;
+  total(db) {
+    const database = db && Array.isArray(db.exercises) ? db : Store.get();
+    const activeIds = new Set((database.exercises || []).map((exercise) => exercise.id));
+    const progress = this.get();
+    return Object.keys(progress).filter((id) => activeIds.has(id) && progress[id] && progress[id].done).length;
   },
 
   pct(totalExercises) {
