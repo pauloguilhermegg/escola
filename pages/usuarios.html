@@ -15,7 +15,7 @@
     <script>
       const user = Auth.requireRole("admin");
       const db = Store.get();
-      document.body.innerHTML = document.body.innerHTML = "";
+      document.body.innerHTML = "";
       const adminLinks = [
         ["inicio", "⌂", "Painel"],
         ["usuarios", "♙", "Usuários"],
@@ -30,8 +30,8 @@
   <div class="demo-banner" style="margin-bottom:14px"><span aria-hidden="true">⚠️</span><div>Neste M.G.B escolar, as senhas são apenas demonstrativas (123456). Em uma versão real: senhas com hash (bcrypt/argon2), autenticação multifator, tokens seguros, recuperação de conta e conformidade com a LGPD.</div></div>
   <div class="panel">
     <table class="table" aria-label="Usuários do protótipo">
-      <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Senha (demo)</th></tr></thead>
-      <tbody>${db.users.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="chip">${esc(u.role)}</span></td><td><span class="kbd">${esc(u.password)}</span></td></tr>`).join("")}</tbody>
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th></tr></thead>
+      <tbody>${db.users.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="chip">${esc(u.role)}</span></td></tr>`).join("")}</tbody>
     </table>
   </div>
 </main>
