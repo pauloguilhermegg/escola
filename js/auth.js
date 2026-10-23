@@ -50,8 +50,9 @@ const Auth = {
       role: "aluno",
       onboardingCompleted: true
     };
-    db.users.push(user);
-    if (!Store.set(db)) {
+    const nextDb = Store.clone(db);
+    nextDb.users.push(user);
+    if (!Store.set(nextDb)) {
       return { error: "O navegador não conseguiu salvar a conta. Verifique o armazenamento e tente novamente." };
     }
     if (!Store.setSession(user)) {
