@@ -110,9 +110,22 @@ for (const item of seed.exercises) {
   assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < item.options.length,
     "Exercise " + item.id + " has an invalid answer index");
 }
+const approvedMaterialHosts = new Set([
+  "pt.khanacademy.org",
+  "www.obmep.org.br",
+  "obmep.org.br",
+  "educa.ibge.gov.br"
+]);
+
 for (const item of seed.materials) {
   if (item.contentId) {
     assert.ok(contentIds.has(item.contentId), "Unknown linked content on material " + item.id);
+  }
+  if (item.url && item.url !== "#") {
+    const url = new URL(item.url);
+    assert.equal(url.protocol, "https:", "Material URLs must use HTTPS: " + item.url);
+    assert.ok(approvedMaterialHosts.has(url.hostname.toLowerCase()),
+      "Material URL host is not on the reviewed allowlist: " + url.hostname);
   }
 }
 for (const item of seed.lightMaterials) {
@@ -233,9 +246,37 @@ learningEngine.Store.setSession({
 assert.equal(Object.keys(learningEngine.Progress.get()).length, 0,
   "Another learner must not see this learner's exercise progress");
 
+
+const dashboardSource = fs.readFileSync(path.join(root, "js", "dashboard.js"), "utf8");
+const dashboardContext = {
+  window: { location: { href: "https://ponte-do-saber.example/" }, clearTimeout() {}, setTimeout() {} },
+  document: {}
+};
+const dashboardHelpers = vm.runInNewContext(
+  dashboardSource + "\n;({ trustedResourceUrl, materialCard })",
+  dashboardContext,
+  { filename: "material-link-check", timeout: 1000 }
+);
+assert.equal(dashboardHelpers.trustedResourceUrl("javascript:alert(1)"), null,
+  "Script URLs must never be accepted as study resources");
+assert.equal(dashboardHelpers.trustedResourceUrl("https://untrusted.example/resource"), null,
+  "Unreviewed hosts must not be accepted as study resources");
+assert.equal(
+  dashboardHelpers.trustedResourceUrl("https://pt.khanacademy.org/mission/math"),
+  "https://pt.khanacademy.org/mission/math",
+  "A reviewed HTTPS learning resource should be accepted"
+);
+const placeholderCard = dashboardHelpers.materialCard(
+  { title: "<script>unsafe</script>", type: "Vídeo", url: "#" }, seed, ""
+);
+assert.ok(!placeholderCard.includes("<script>unsafe</script>"),
+  "Material labels must escape user-controlled markup");
+assert.ok(placeholderCard.includes("Sem anexo"),
+  "Missing demo attachments must be labelled, not presented as fake links");
+
 console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Behavior checks passed: storage migration, profile isolation, blocked-storage fallback and exercise retries.");
-console.log("Local references, demo data, official source links, storage migration and per-profile isolation are valid.");
+console.log("Behavior checks passed: storage migration, profile isolation, blocked-storage fallback, exercise retries and safe material links.");
+console.log("Local references, demo data, official source links, storage migration, per-profile isolation and material URLs are valid.");
