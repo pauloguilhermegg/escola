@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7fbff" />
     <meta
       name="description"
       content="Ponte do Saber — protótipo de plataforma educacional para ampliar o acesso a materiais e oportunidades de aprendizagem."
@@ -13,11 +14,12 @@
     <link rel="stylesheet" href="css/components.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
     <header class="site-header">
       <a class="brand" href="index.html"
         ><span class="brand-mark">PS</span><span>Ponte do Saber</span></a
       >
-      <nav class="nav" id="mainNav">
+      <nav class="nav" id="mainNav" aria-label="Navegação principal">
         <a href="#como-funciona">Como funciona</a><a href="#recursos">Recursos</a
         ><a href="#impacto">Impacto</a><a href="#sobre">Sobre</a
         ><a href="#instituicao">Instituição</a>
@@ -26,9 +28,9 @@
         <a class="btn btn-ghost" href="pages/login.html">Entrar</a
         ><a class="btn btn-primary" href="pages/login.html?mode=signup">Criar conta</a>
       </div>
-      <button class="icon-btn menu-toggle" data-menu aria-label="Abrir menu">☰</button>
+      <button class="icon-btn menu-toggle" data-menu aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menu">☰</button>
     </header>
-    <main>
+    <main id="main-content">
       <section class="hero shell">
         <div class="hero-copy">
           <span class="eyebrow">PROJETO DE SOCIOLOGIA • EDUCAÇÃO E DESIGUALDADE</span>
@@ -49,7 +51,7 @@
             ><span>✓ Acesso complementar</span>
           </div>
         </div>
-        <div class="hero-card">
+        <div class="hero-card" aria-label="Ilustração demonstrativa do painel do estudante">
           <div class="window-bar">
             <span></span><span></span><span></span><small>ponte-do-saber.app</small>
           </div>
