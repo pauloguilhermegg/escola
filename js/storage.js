@@ -143,7 +143,13 @@ const Store = {
 
   set(database) {
     if (!this._isDatabase(database)) return false;
-    return this._write(this.key, JSON.stringify(this._normaliseDatabase(database)));
+    try {
+      const normalised = this._normaliseDatabase(database);
+      const serialised = JSON.stringify(normalised);
+      return this._write(this.key, serialised);
+    } catch (error) {
+      return false;
+    }
   },
 
   reset() {
