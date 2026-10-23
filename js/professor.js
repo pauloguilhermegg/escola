@@ -22,7 +22,7 @@ const ProfessorUI = {
           '<span class="brand-mark" aria-hidden="true">PS</span><span>Ponte do Saber</span></a>' +
         '<div style="display:flex;align-items:center;gap:12px">' +
           '<button class="app-sidebar-toggle mobile-nav-toggle" type="button" ' +
-            'aria-controls="professorNavigation" aria-expanded="false" onclick="toggleProfessorNavigation(this)">☰ Menu</button>' +
+            'aria-controls="professorNavigation" aria-expanded="false" onclick="toggleMobileSidebar(this)">☰ Menu</button>' +
           '<div style="text-align:right" aria-live="polite"><b style="font-size:13px">' + esc(user.name) +
             '</b><small style="display:block;color:#718698;font-size:10px">Professor(a)</small></div>' +
           '<button class="btn btn-secondary" type="button" onclick="Auth.logout()" aria-label="Sair da conta">Sair</button>' +
