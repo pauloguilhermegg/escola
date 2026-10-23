@@ -23,6 +23,56 @@ function subj(db, id) {
   return subjects.find((subject) => subject.id === id) || { name: "Outra disciplina", teacher: "-" };
 }
 
+
+const APPROVED_RESOURCE_HOSTS = new Set([
+  "pt.khanacademy.org",
+  "www.obmep.org.br",
+  "obmep.org.br",
+  "educa.ibge.gov.br"
+]);
+
+function trustedResourceUrl(value) {
+  if (typeof value !== "string" || !value.trim() || value.trim() === "#") return null;
+  try {
+    const parsed = new URL(value, window.location.href);
+    if (parsed.protocol !== "https:" || !APPROVED_RESOURCE_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return null;
+    }
+    return parsed.href;
+  } catch (error) {
+    return null;
+  }
+}
+
+function materialCard(material, database, relatedTitle) {
+  const type = String(material && material.type || "Material");
+  const lowerType = type.toLocaleLowerCase("pt-BR");
+  const iconClass = lowerType.includes("pdf") ? "pdf"
+    : lowerType.includes("resumo") || lowerType.includes("referência") ? "resumo"
+    : lowerType.includes("apresentação") || lowerType.includes("slide") ? "slide"
+    : lowerType.includes("vídeo") ? "video" : "texto";
+  const iconLabel = esc(type.slice(0, 1).toLocaleUpperCase("pt-BR") || "M");
+  const title = esc(material && material.title || "Material sem título");
+  const relation = relatedTitle ? " • " + esc(relatedTitle) : "";
+  const href = trustedResourceUrl(material && material.url);
+  const detail = esc(type) + relation;
+
+  if (href) {
+    return '<a class="material-link" href="' + esc(href) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="Abrir fonte externa: ' + title + '">' +
+      '<div class="ml-ic ' + iconClass + '" aria-hidden="true">' + iconLabel + '</div>' +
+      '<div class="ml-txt"><strong>' + title + '</strong><small>' + detail +
+      ' • Fonte externa revisada</small></div>' +
+      '<span class="go" aria-hidden="true">↗</span></a>';
+  }
+
+  return '<div class="material-link" aria-label="' + title + ', material demonstrativo ainda sem arquivo anexado">' +
+    '<div class="ml-ic ' + iconClass + '" aria-hidden="true">' + iconLabel + '</div>' +
+    '<div class="ml-txt"><strong>' + title + '</strong><small>' + detail +
+    ' • Material demonstrativo: arquivo ou link ainda não anexado</small></div>' +
+    '<span class="chip">Sem anexo</span></div>';
+}
+
 function logout() {
   Store.logout();
   window.location.replace("../index.html");
