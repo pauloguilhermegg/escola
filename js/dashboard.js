@@ -180,6 +180,57 @@ function modal(title, body, requestedId) {
   return overlay;
 }
 
+
+let mobileNavigationHandlersInstalled = false;
+
+function collapseMobileSidebar(sidebar, trigger) {
+  if (!sidebar) return;
+  sidebar.classList.remove("mobile-open");
+  const button = trigger || (sidebar.closest(".app-shell") &&
+    sidebar.closest(".app-shell").querySelector(".mobile-nav-toggle"));
+  if (button) {
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", "Abrir menu de navegação");
+  }
+}
+
+function toggleMobileSidebar(trigger) {
+  if (!trigger) return;
+  const shell = trigger.closest(".app-shell") || document;
+  const sidebar = shell.querySelector(".sidebar");
+  if (!sidebar) return;
+
+  const isOpen = !sidebar.classList.contains("mobile-open");
+  sidebar.classList.toggle("mobile-open", isOpen);
+  trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  trigger.setAttribute("aria-label", isOpen ? "Fechar menu de navegação" : "Abrir menu de navegação");
+
+  if (mobileNavigationHandlersInstalled) return;
+  mobileNavigationHandlersInstalled = true;
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const openSidebar = document.querySelector(".sidebar.mobile-open");
+    if (!openSidebar) return;
+    const owningShell = openSidebar.closest(".app-shell");
+    const owningButton = owningShell && owningShell.querySelector(".mobile-nav-toggle");
+    collapseMobileSidebar(openSidebar, owningButton);
+    if (owningButton && typeof owningButton.focus === "function") owningButton.focus();
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const link = target && typeof target.closest === "function"
+      ? target.closest(".sidebar a[href]")
+      : null;
+    if (!link) return;
+    const owningSidebar = link.closest(".sidebar");
+    const owningShell = owningSidebar && owningSidebar.closest(".app-shell");
+    const owningButton = owningShell && owningShell.querySelector(".mobile-nav-toggle");
+    collapseMobileSidebar(owningSidebar, owningButton);
+  });
+}
+
 function closeModal() {
   const overlays = document.querySelectorAll(".modal-backdrop");
   const overlay = overlays.length ? overlays[overlays.length - 1] : null;
