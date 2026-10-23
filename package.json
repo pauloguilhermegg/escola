@@ -1,0 +1,14 @@
+{
+  "name": "ponte-do-saber",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protótipo educacional com verificações de qualidade e navegação responsiva.",
+  "scripts": {
+    "test:quality": "node scripts/quality-check.mjs",
+    "test:responsive": "playwright test",
+    "test": "npm run test:quality && npm run test:responsive"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0"
+  }
+}
