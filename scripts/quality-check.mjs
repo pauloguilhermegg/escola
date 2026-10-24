@@ -164,12 +164,6 @@ for (const subject of seed.subjects) {
     const exercises = seed.exercises.filter((item) => {
       if (item.subjectId !== subject.id) return false;
       const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
-      return (linkedContent && linkedContent.term) || item.term;
-    }).filter((item) => {
-      const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
-      return (linkedContent && linkedContent.term) || item.term;
-    }).filter((item) => {
-      const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
       return (linkedContent ? linkedContent.term : item.term) === term;
     });
     assert.ok(contents.length > 0,
@@ -345,7 +339,7 @@ assert.ok(duplicateDemoUser && duplicateDemoUser.error,
 const exerciseSource = fs.readFileSync(path.join(root, "js", "exercises.js"), "utf8");
 const learningContext = { window: { localStorage: makeMemoryStorage() } };
 const learningEngine = vm.runInNewContext(
-  dataSource + "\\n" + storageSource + "\\n" + exerciseSource + "\\n;({ Store, Progress, Answer, ExerciseCatalog })",
+  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n;({ Store, Progress, Answer, ExerciseCatalog })",
   learningContext,
   { filename: "learning-behavior-check", timeout: 1000 }
 );
