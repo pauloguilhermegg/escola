@@ -56,7 +56,7 @@ const Store = {
 
   _normaliseDatabase(value) {
     const seed = this._seed();
-    const storedVersion = Number.isInteger(Number(value && value.schemaVersion))
+    const storedVersion = value && Number.isInteger(Number(value.schemaVersion))
       ? Number(value.schemaVersion)
       : 0;
     const currentVersion = Number(seed.schemaVersion) || 2;
