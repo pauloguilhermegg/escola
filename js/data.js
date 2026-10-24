@@ -1,4 +1,5 @@
 const SEED_DATA = {
+  schemaVersion: 2,
   users: [
     {
       id: "u1",
