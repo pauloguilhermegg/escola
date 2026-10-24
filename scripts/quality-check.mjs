@@ -502,8 +502,8 @@ for (const term of academicTerms) {
     return (linked ? linked.term : item.term) === term;
   }).length, "The runtime exercise catalog must filter consistently for " + term);
 }
-assert.equal(learningEngine.ExerciseCatalog.forTerm(runtimeDatabase, "3º trimestre", "Todos").length, seed.subjects.length,
-  "The third trimester must have one starter activity per subject");
+assert.equal(learningEngine.ExerciseCatalog.forTerm(runtimeDatabase, "3º trimestre", "Todos").length, seed.subjects.length * 2,
+  "The third trimester must have two starter activities per subject");
 const mismatchedTerm = { ...sampleExercise, term: "3º trimestre" };
 assert.equal(learningEngine.ExerciseCatalog.termOf(mismatchedTerm, runtimeDatabase),
   contentById.get(sampleExercise.contentId).term,
