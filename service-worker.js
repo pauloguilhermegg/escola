@@ -74,15 +74,15 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
+  const path = requestUrl.pathname === "/" ? "/index.html" : requestUrl.pathname;
+  const isStaticAsset = STATIC_ASSET_PATHS.has(path);
+  const isNavigation = request.mode === "navigate";
+
+  // Bypass interception for other same-origin requests. Passing undefined to
+  // respondWith would itself fail, so this guard must run before respondWith.
+  if (!isStaticAsset && !isNavigation) return;
+
   event.respondWith((async () => {
-    const path = requestUrl.pathname === "/" ? "/index.html" : requestUrl.pathname;
-    const isStaticAsset = STATIC_ASSET_PATHS.has(path);
-    const isNavigation = request.mode === "navigate";
-
-    // Only known app-shell files are cached. Do not persist arbitrary pages or
-    // future API responses just because they share this origin.
-    if (!isStaticAsset && !isNavigation) return;
-
     const cache = await caches.open(CACHE_NAME);
     const key = normalisedCacheKey(request.url);
     const cached = isStaticAsset ? await cache.match(key) : null;
