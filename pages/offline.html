@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123a63" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../assets/icons/ponte-do-saber.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <title>Sem conexão — Ponte do Saber</title>
+    <script src="../js/pwa.js" defer></script>
+  </head>
+  <body>
+    <main class="shell section" id="main-content">
+      <span class="eyebrow">MODO OFFLINE</span>
+      <h1>Você está sem conexão.</h1>
+      <p>Esta página ainda não estava salva neste dispositivo. Volte ao início para acessar as páginas e os materiais que já foram carregados anteriormente.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="../index.html">Voltar ao início</a>
+        <button class="btn btn-secondary" type="button" onclick="window.location.reload()">Tentar novamente</button>
+      </div>
+      <p class="small-muted">O modo offline depende dos arquivos que o navegador conseguiu armazenar. Dados de conta e progresso continuam apenas neste navegador e não são sincronizados com a escola.</p>
+    </main>
+  </body>
+</html>

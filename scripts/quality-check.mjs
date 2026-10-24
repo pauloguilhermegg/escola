@@ -367,9 +367,11 @@ assert.ok(duplicateDemoUser && duplicateDemoUser.error,
   "Email comparison must be case-insensitive and reject duplicate demo profiles");
 
 const exerciseSource = fs.readFileSync(path.join(root, "js", "exercises.js"), "utf8");
+const learningInsightsSource = fs.readFileSync(path.join(root, "js", "learning-insights.js"), "utf8");
 const learningContext = { window: { localStorage: makeMemoryStorage() } };
 const learningEngine = vm.runInNewContext(
-  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n;({ Store, Progress, Answer, ExerciseCatalog })",
+  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n" + learningInsightsSource +
+    "\n;({ Store, Progress, Answer, ExerciseCatalog, LearningInsights })",
   learningContext,
   { filename: "learning-behavior-check", timeout: 1000 }
 );
@@ -470,9 +472,69 @@ assert.ok(teacherSource.includes("newContentFlow") && teacherSource.includes("ne
 assert.ok(teacherSource.includes("Store.clone(db)"),
   "Teacher publishing must use copy-before-write to avoid false in-memory changes");
 
+
+const manifestPath = path.join(root, "manifest.webmanifest");
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+assert.equal(manifest.name, "Ponte do Saber", "The web manifest must identify the app");
+assert.equal(manifest.lang, "pt-BR", "The app language must be declared for assistive technologies");
+assert.equal(manifest.start_url, "/index.html", "The installed app must open its cached entry page");
+assert.ok(Array.isArray(manifest.icons) && manifest.icons.some((icon) =>
+  icon.src === "/assets/icons/ponte-do-saber.svg" && icon.type === "image/svg+xml"),
+  "The web manifest must provide the project's vector icon");
+
+const serviceWorkerSource = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
+const precacheMatch = serviceWorkerSource.match(/const STATIC_ASSETS = \[([\s\S]*?)\];/);
+assert.ok(precacheMatch, "The service worker must define an explicit static-asset allowlist");
+const precachePaths = Array.from(precacheMatch[1].matchAll(/"([^"]+)"/g), (match) => match[1]);
+assert.ok(precachePaths.includes("/pages/offline.html"), "The offline fallback must be pre-cached");
+assert.ok(precachePaths.includes("/js/learning-insights.js"), "The study logic must be available offline");
+for (const target of precachePaths) {
+  const diskPath = target === "/" ? path.join(root, "index.html") : path.join(root, target.replace(/^\//, ""));
+  assert.ok(fs.existsSync(diskPath), "PWA pre-cache references a missing file: " + target);
+  assert.ok(!/^(?:https?:)?\/\//i.test(target), "PWA pre-cache must not include external resources");
+}
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, "utf8");
+  assert.ok(html.includes('rel="manifest"'), relative(file) + " must link the PWA manifest");
+  assert.ok(html.includes("pwa.js"), relative(file) + " must expose the PWA/offline status helper");
+}
+assert.ok(fs.readFileSync(path.join(root, "scripts", "serve-static.mjs"), "utf8")
+  .includes('".webmanifest", "application/manifest+json; charset=utf-8"'),
+  "The local/CI server must serve the manifest with an appropriate MIME type");
+
+const dashboardMarkup = fs.readFileSync(path.join(root, "pages", "aluno.html"), "utf8");
+assert.ok(dashboardMarkup.includes("LearningInsights.recommendation(db)"),
+  "The student dashboard must derive the next activity from learner progress");
+assert.ok(!dashboardMarkup.includes("width:72%"),
+  "The dashboard must not present an illustrative 72% as personal progress");
+assert.ok(dashboardMarkup.includes("db.subjects.map((subject) => AlunoUI.progressCard"),
+  "The student dashboard must show progress for every subject, not only the first eight");
+
+learningEngine.Store.setSession({
+  id: "insights-student",
+  role: "aluno",
+  name: "Insights Student",
+  email: "insights@example.test"
+});
+const insightExercise = seed.exercises[0];
+learningEngine.Progress.save(insightExercise.id, false);
+const retryRecommendation = learningEngine.LearningInsights.recommendation(runtimeDatabase);
+assert.equal(retryRecommendation.exercise.id, insightExercise.id,
+  "The study recommendation must prioritize a pending activity already attempted incorrectly");
+learningEngine.Progress.save(insightExercise.id, true);
+const insightsAfterRetry = learningEngine.LearningInsights.summarize(runtimeDatabase);
+assert.equal(insightsAfterRetry.xp, 10,
+  "XP must be granted once per completed activity, not per answer attempt");
+assert.ok(insightsAfterRetry.badges.some((badge) => badge.id === "comeback" && badge.earned),
+  "Completing an activity after multiple attempts must unlock the learning-from-review badge");
+assert.equal(insightsAfterRetry.completed, 1, "Progress summaries must count completed activities once");
+assert.equal(learningEngine.LearningInsights.recommendation(runtimeDatabase).exercise.id,
+  seed.exercises.find((item) => item.id !== insightExercise.id).id,
+  "After completion, recommendation must advance to another unfinished activity");
+
 console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, all exercise retry paths, trimester catalog and safe material links.");
-console.log("Local references, demo data, trimester coverage, exercise/content relationships, answer-option integrity, official source links, storage migration and material URLs are valid.");
+console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, all exercise retry paths, trimester catalog, safe material links, learning recommendations, XP and badges.");
+console.log("Local references, demo data, trimester coverage, exercise/content relationships, answer-option integrity, official links, PWA manifest/cache assets, storage migration and material URLs are valid.");

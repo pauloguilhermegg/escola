@@ -74,6 +74,8 @@ Esses números são nacionais, não dados da escola, e não demonstram que o sit
 | Estilo             | **CSS3** puro (mobile-first / responsivo) |
 | Interatividade     | **JavaScript puro** (ES6+)                |
 | Persistência (MVP) | `localStorage` do navegador               |
+| Disponibilidade | PWA com cache de arquivos estáticos e página de contingência offline |
+| Estudo orientado | Recomendações locais explicáveis, pontos derivados de conclusões e conquistas por progresso |
 
 Nenhum framework é obrigatório. A aplicação funciona diretamente no navegador.
 
@@ -214,6 +216,9 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 | Materiais leves (☁️ baixo consumo)                                      | ✅    | —          | —     |
 | Exercícios com feedback e explicação                                    | ✅    | —          | —     |
 | Progresso geral e por disciplina                                        | ✅    | —          | —     |
+| Próxima atividade recomendada e revisão de questões pendentes           | ✅    | —          | —     |
+| Pontos de estudo e conquistas derivados do progresso                     | ✅    | —          | —     |
+| Cache PWA de páginas públicas e aviso de conexão                         | ✅    | ✅         | ✅    |
 | Favoritos                                                               | ✅    | —          | —     |
 | Busca global                                                            | ✅    | —          | —     |
 | Radar do Futuro (oportunidades)                                         | ✅    | —          | —     |
@@ -225,6 +230,21 @@ Essa sequência demonstra o **coração da aplicação** e funciona muito bem em
 | Gestão de usuários e conteúdos (visão)                                  | —     | —          | ✅    |
 
 ---
+
+## Estudo orientado e gamificação leve
+
+O painel do aluno escolhe uma próxima atividade por uma regra transparente: primeiro recomenda uma questão já tentada, mas ainda não concluída; depois sugere a primeira atividade pendente do catálogo. Isso é uma heurística didática simples, não inteligência artificial nem uma avaliação oficial de domínio.
+
+- Cada atividade concluída corretamente representa **10 XP** calculados a partir das conclusões registradas. Repetir a mesma questão não duplica pontos.
+- As conquistas cobrem primeiro passo, prática constante, revisão após tentativas, exploração dos três trimestres e conclusão das atividades demonstrativas de uma disciplina.
+- O painel exibe o número de tentativas, conclusões, atividades restantes, progresso geral e todas as disciplinas.
+- A recomendação é recalculada ao abrir o painel e usa o progresso local do perfil demonstrativo.
+
+## PWA e modo offline
+
+O manifesto e o service worker permitem instalar o site em navegadores compatíveis e abrir offline arquivos estáticos que já foram armazenados pelo navegador. Há um aviso de estado da conexão e uma página de contingência para uma rota que ainda não esteja no cache.
+
+O cache contém páginas, folhas de estilo, scripts, manifesto e ícones do protótipo. **Não é sincronização de dados**: contas, favoritos e progresso permanecem no armazenamento local do navegador. Links externos continuam exigindo conexão; limpar o cache ou dados do site pode remover a disponibilidade offline. A instalação e o suporte offline variam por navegador e dispositivo.
 
 ## Persistência simulada (localStorage)
 
@@ -325,6 +345,10 @@ O repositório inclui um verificador sem dependências externas:
 `node scripts/quality-check.mjs`
 
 Ele verifica a sintaxe dos arquivos JavaScript e dos scripts embutidos nas páginas, referências locais a arquivos e integridade básica dos dados demonstrativos (coleções, IDs e relacionamentos). O GitHub Actions executa a mesma verificação em commits e pull requests. Um resultado positivo não substitui testes manuais de navegação, leitores de tela, dispositivos móveis ou uma auditoria de segurança.
+
+## PWA e testes de lógica de estudo
+
+Além dos testes de integridade e trimestres, `tests/pwa-and-learning.spec.cjs` valida as métricas do painel, uma resolução correta seguida de atualização de XP/conquista, ausência de overflow em 320/390/768 px, manifesto e navegação para páginas armazenadas sem conexão. O CI deve passar antes da integração; emulação de navegador ainda não é uma certificação de dispositivos físicos.
 
 ## Observação acadêmica
 
