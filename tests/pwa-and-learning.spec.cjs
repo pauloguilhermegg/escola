@@ -1,9 +1,20 @@
 const { test, expect } = require("@playwright/test");
 
+// Representative CSS viewport sizes across compact phones, common Android/iOS
+// widths, landscape phones, tablets, laptops and wide desktop displays.
+// Each viewport runs the actual student flow, checks overflow, and follows a
+// recommended exercise through completion rather than testing CSS in isolation.
 const VIEWPORTS = [
   { name: "compact phone", width: 320, height: 568, mobile: true },
+  { name: "small Android phone", width: 360, height: 800, mobile: true },
   { name: "phone", width: 390, height: 844, mobile: true },
-  { name: "tablet", width: 768, height: 1024, mobile: false }
+  { name: "large phone", width: 412, height: 915, mobile: true },
+  { name: "landscape phone", width: 667, height: 375, mobile: true },
+  { name: "wide landscape phone", width: 844, height: 390, mobile: true },
+  { name: "small tablet", width: 768, height: 1024, mobile: false },
+  { name: "tablet landscape", width: 1024, height: 768, mobile: false },
+  { name: "laptop", width: 1366, height: 768, mobile: false },
+  { name: "wide desktop", width: 1920, height: 1080, mobile: false }
 ];
 
 async function loginAsStudent(page) {
