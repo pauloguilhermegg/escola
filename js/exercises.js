@@ -1,4 +1,34 @@
 /* Learning state is separated by demo profile to avoid mixing progress on shared devices. */
+const ACADEMIC_TERMS = Object.freeze(["1º trimestre", "2º trimestre", "3º trimestre"]);
+
+const ExerciseCatalog = {
+  terms: ACADEMIC_TERMS,
+
+  termOf(exercise, database) {
+    if (!exercise || typeof exercise !== "object") return null;
+    const db = database && Array.isArray(database.contents) ? database : Store.get();
+    const linkedContent = exercise.contentId
+      ? db.contents.find((item) => item.id === exercise.contentId)
+      : null;
+    // A linked content item is the source of truth; this also supports older
+    // localStorage records created before exercises stored their own term.
+    if (linkedContent && ACADEMIC_TERMS.includes(linkedContent.term)) return linkedContent.term;
+    return ACADEMIC_TERMS.includes(exercise.term) ? exercise.term : null;
+  },
+
+  forTerm(database, term, subjectId) {
+    const db = database && Array.isArray(database.exercises) ? database : Store.get();
+    let exercises = Array.isArray(db.exercises) ? db.exercises.slice() : [];
+    if (subjectId && subjectId !== "Todos") {
+      exercises = exercises.filter((exercise) => exercise.subjectId === subjectId);
+    }
+    if (term && term !== "Todos") {
+      exercises = exercises.filter((exercise) => this.termOf(exercise, db) === term);
+    }
+    return exercises;
+  }
+};
+
 const Progress = {
   key: "ponteProgress",
 
@@ -39,17 +69,17 @@ const Progress = {
     return Object.keys(progress).filter((id) => activeIds.has(id) && progress[id] && progress[id].done).length;
   },
 
-  pct(totalExercises) {
+  pct(totalExercises, db) {
     const total = Number(totalExercises) || 0;
-    return total > 0 ? Math.round((this.total() / total) * 100) : 0;
+    return total > 0 ? Math.round((this.total(db) / total) * 100) : 0;
   },
 
-  forSubject(db, subjectId) {
-    const exercises = (db.exercises || []).filter((exercise) => exercise.subjectId === subjectId);
+  forSubject(db, subjectId, term) {
+    const exercises = ExerciseCatalog.forTerm(db, term || "Todos", subjectId);
     if (!exercises.length) return { done: 0, total: 0, pct: 0 };
     const progress = this.get();
     const done = exercises.filter((exercise) => progress[exercise.id] && progress[exercise.id].done).length;
-    return { done: done, total: exercises.length, pct: Math.round((done / exercises.length) * 100) };
+    return { done, total: exercises.length, pct: Math.round((done / exercises.length) * 100) };
   }
 };
 
@@ -84,7 +114,9 @@ const Answer = {
   submit(exerciseId, selectedIndex) {
     const db = Store.get();
     const exercise = db.exercises.find((item) => item.id === exerciseId);
-    const selected = Number(selectedIndex);
+    const validInput = typeof selectedIndex === "number" ||
+      (typeof selectedIndex === "string" && /^\\d+$/.test(selectedIndex));
+    const selected = validInput ? Number(selectedIndex) : NaN;
 
     if (!exercise || !Array.isArray(exercise.options) ||
         !Number.isInteger(selected) || selected < 0 || selected >= exercise.options.length) {
@@ -97,14 +129,15 @@ const Answer = {
     }
 
     const correctIndex = Number(exercise.answer);
-    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= exercise.options.length) {
+    if (!Array.isArray(exercise.options) || exercise.options.length < 2 ||
+        !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= exercise.options.length) {
       return { ok: false, error: "Esta questão está configurada incorretamente no protótipo." };
     }
 
     const ok = selected === correctIndex;
     const persisted = Progress.save(exerciseId, ok);
     return {
-      ok: ok,
+      ok,
       explanation: String(exercise.explanation || ""),
       persistenceWarning: !persisted
     };
