@@ -121,6 +121,37 @@ const contentById = new Map(seed.contents.map((item) => [item.id, item]));
 const contentIds = new Set(contentById.keys());
 const academicTerms = ["1º trimestre", "2º trimestre", "3º trimestre"];
 
+const reviewedCorrectOptions = {
+  e1: "7", e2: "abre para cima", e2a: "Irracionais", e2b: "14",
+  e3: "uma forma social de comunicação", e3a: "cantigas líricas e satíricas", e3b: "função conativa",
+  e4: "luz, água e gás carbônico", e4a: "cloroplasto", e4b: "ausência de núcleo definido",
+  e5: "economia majoritariamente agrária", e5a: "Peste Negra", e5b: "Queda do Império Romano do Ocidente, 476",
+  e6: "renda e oportunidades", e6a: "burguesia e proletariado", e6b: "Revolução Industrial e Revolução Francesa",
+  e7: "aumenta", e7a: "energia cinética", e7b: "quilograma (kg)",
+  e8: "baixa reatividade (estáveis)", e8a: "covalente", e8b: "número de prótons",
+  e9: "êxodo rural", e9a: "tempo = curto prazo; clima = longa duração",
+  e9b: "em relação ao Equador e ao Meridiano de Greenwich",
+  e10: "agir por dever (imperativo categórico)", e10a: "Platão", e10b: "amor à sabedoria",
+  e11: "goes", e11a: "went", e11b: "should",
+  e12: "17", e13: "Transição entre valores medievais e novas formas de pensamento",
+  e14: "Produtores", e15: "O crescimento comercial e urbano e a centralização gradual do poder real",
+  e16: "Aprender regras de convivência na escola", e17: "Calor",
+  e18: "A quantidade de átomos de cada elemento",
+  e19: "A integração por fluxos de mercadorias, pessoas, capitais e informações",
+  e20: "Ser investigado com métodos, evidências e crítica", e21: "taller",
+  e22: "Parede celular", e23: "Para interpretar evidências considerando autoria, finalidade e época",
+  e24: "Aprender regras e formas de convivência na família", e25: "metro (m)",
+  e26: "igual à quantidade de prótons", e27: "A relação entre a distância no mapa e a distância real",
+  e28: "Apresentar razões e examinar objeções", e29: "am", e30: "Conectivos que relacionam ideias",
+  e31: "10", e32: "O ponto de vista central defendido pelo autor", e33: "Mutualismo",
+  e34: "Uso crescente de máquinas e expansão do sistema fabril",
+  e35: "Condições estruturais, distribuição de recursos e oportunidades", e36: "6 m/s",
+  e37: "Ferro enferrujar",
+  e38: "Atender às necessidades presentes sem comprometer as das gerações futuras",
+  e39: "Examinar razões e evidências antes de aceitar uma afirmação", e40: "more interesting"
+};
+
+
 for (const item of seed.contents) {
   assert.ok(subjectIds.has(item.subjectId), "Unknown subject on content " + item.id);
   assert.ok(academicTerms.includes(item.term), "Content " + item.id + " must belong to one of the three trimesters");
@@ -156,7 +187,23 @@ for (const item of seed.exercises) {
     "Exercise " + item.id + " needs an explanatory feedback message");
 }
 
-// Every subject must have at least one lesson and one activity in every trimester.
+
+assert.equal(Object.keys(reviewedCorrectOptions).length, seed.exercises.length,
+  "Every demonstration activity must have a manually reviewed expected answer");
+const exerciseIds = new Set(seed.exercises.map((item) => item.id));
+for (const [exerciseId, expectedOption] of Object.entries(reviewedCorrectOptions)) {
+  const exercise = seed.exercises.find((item) => item.id === exerciseId);
+  assert.ok(exercise, "Reviewed answer must reference an existing exercise: " + exerciseId);
+  assert.equal(
+    exercise.options[exercise.answer].normalize("NFKC").trim().toLocaleLowerCase("pt-BR"),
+    expectedOption.normalize("NFKC").trim().toLocaleLowerCase("pt-BR"),
+    "Reviewed answer key does not match the correct option for " + exerciseId
+  );
+}
+assert.equal(Object.keys(reviewedCorrectOptions).filter((id) => exerciseIds.has(id)).length, exerciseIds.size,
+  "The reviewed answer map must cover every exercise exactly once");
+
+// Every subject has exactly two demo lessons and two activities in each trimester.
 // This is demo coverage, not a claim that it matches the school's official syllabus.
 for (const subject of seed.subjects) {
   for (const term of academicTerms) {
@@ -166,12 +213,21 @@ for (const subject of seed.subjects) {
       const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
       return (linkedContent ? linkedContent.term : item.term) === term;
     });
-    assert.ok(contents.length > 0,
-      subject.name + " needs at least one content item in " + term);
-    assert.ok(exercises.length > 0,
-      subject.name + " needs at least one exercise in " + term);
+    assert.equal(contents.length, 2,
+      subject.name + " must have exactly two content items in " + term);
+    assert.equal(exercises.length, 2,
+      subject.name + " must have exactly two exercises in " + term);
   }
 }
+for (const term of academicTerms) {
+  assert.equal(seed.contents.filter((item) => item.term === term).length, 20,
+    "Each trimester must include exactly 20 demo lessons: " + term);
+  assert.equal(seed.exercises.filter((item) => {
+    const linked = item.contentId ? contentById.get(item.contentId) : null;
+    return (linked ? linked.term : item.term) === term;
+  }).length, 20, "Each trimester must include exactly 20 demo activities: " + term);
+}
+
 const approvedMaterialHosts = new Set([
   "pt.khanacademy.org",
   "www.obmep.org.br",
@@ -233,8 +289,8 @@ function makeMemoryStorage(initialEntries = []) {
 const storageSource = fs.readFileSync(path.join(root, "js", "storage.js"), "utf8");
 const legacySeed = JSON.parse(JSON.stringify(seed));
 legacySeed.schemaVersion = 1;
-legacySeed.contents = legacySeed.contents.filter((item) => !/^c(1[5-9]|2[0-4])$/.test(item.id));
-legacySeed.exercises = legacySeed.exercises.filter((item) => !/^e(1[2-9]|20|21)$/.test(item.id));
+legacySeed.contents = legacySeed.contents.filter((item) => !/^c(?:1[5-9]|2[0-9]|3[0-9]|4[0-3])$/.test(item.id));
+legacySeed.exercises = legacySeed.exercises.filter((item) => !/^e(?:1[2-9]|2[0-9]|3[0-9]|40)$/.test(item.id));
 legacySeed.exercises.forEach((exercise) => { delete exercise.term; });
 legacySeed.opportunities.forEach((opportunity) => { delete opportunity.links; });
 const simulatedStorage = makeMemoryStorage([
@@ -257,16 +313,16 @@ const migratedOpportunities = migratedDatabase.opportunities;
 assert.ok(migratedOpportunities.every((opportunity) =>
   Array.isArray(opportunity.links) && opportunity.links.length > 0),
   "Older browser databases must receive the reviewed links for bundled opportunities");
-assert.equal(migratedDatabase.schemaVersion, 2,
-  "An existing browser database must upgrade to schema version 2");
-assert.equal(JSON.parse(simulatedStorage.getItem("ponteDoSaberDB")).schemaVersion, 2,
+assert.equal(migratedDatabase.schemaVersion, 3,
+  "An existing browser database must upgrade to schema version 3");
+assert.equal(JSON.parse(simulatedStorage.getItem("ponteDoSaberDB")).schemaVersion, 3,
   "The schema migration must be persisted for the next visit");
 assert.equal(simulatedStore.readUserData("ponteProgress", {}).existingExercise.done, true,
   "Schema migration must preserve existing learner progress in localStorage");
-assert.equal(migratedDatabase.contents.filter((item) => item.term === "3º trimestre").length, 10,
-  "Existing browser databases must receive all ten third-trimester demo lessons");
-assert.equal(migratedDatabase.exercises.filter((item) => item.term === "3º trimestre").length, 10,
-  "Existing browser databases must receive all ten third-trimester demo activities");
+assert.equal(migratedDatabase.contents.filter((item) => item.term === "3º trimestre").length, 20,
+  "Existing browser databases must receive all twenty third-trimester demo lessons");
+assert.equal(migratedDatabase.exercises.filter((item) => item.term === "3º trimestre").length, 20,
+  "Existing browser databases must receive all twenty third-trimester demo activities");
 for (const exercise of migratedDatabase.exercises) {
   const linkedContent = exercise.contentId && migratedDatabase.contents.find((item) => item.id === exercise.contentId);
   if (linkedContent) {
@@ -274,6 +330,41 @@ for (const exercise of migratedDatabase.exercises) {
       "Migrated activity trimester must agree with its linked content: " + exercise.id);
   }
 }
+
+
+const versionTwoDatabase = JSON.parse(JSON.stringify(seed));
+versionTwoDatabase.schemaVersion = 2;
+versionTwoDatabase.contents = versionTwoDatabase.contents.filter((item) =>
+  !/^c(?:2[5-9]|3[0-9]|4[0-3])$/.test(item.id));
+versionTwoDatabase.exercises = versionTwoDatabase.exercises.filter((item) =>
+  !/^e(?:2[2-9]|3[0-9]|40)$/.test(item.id));
+const versionTwoStorage = makeMemoryStorage([
+  ["ponteDoSaberDB", JSON.stringify(versionTwoDatabase)]
+]);
+const versionTwoStore = vm.runInNewContext(
+  dataSource + "\n" + storageSource + "\n;Store",
+  { window: { localStorage: versionTwoStorage } },
+  { filename: "schema-v2-to-v3-check", timeout: 1000 }
+);
+const migratedVersionTwo = versionTwoStore.get();
+assert.equal(migratedVersionTwo.schemaVersion, 3, "Schema version 2 must upgrade to version 3");
+for (let id = 25; id <= 43; id += 1) {
+  assert.ok(migratedVersionTwo.contents.some((item) => item.id === "c" + id),
+    "Version 2 migration must add lesson c" + id);
+}
+for (let id = 22; id <= 40; id += 1) {
+  assert.ok(migratedVersionTwo.exercises.some((item) => item.id === "e" + id),
+    "Version 2 migration must add exercise e" + id);
+}
+const postMigrationDeletion = JSON.parse(versionTwoStorage.getItem("ponteDoSaberDB"));
+postMigrationDeletion.contents = postMigrationDeletion.contents.filter((item) => item.id !== "c25");
+postMigrationDeletion.exercises = postMigrationDeletion.exercises.filter((item) => item.id !== "e22");
+versionTwoStorage.setItem("ponteDoSaberDB", JSON.stringify(postMigrationDeletion));
+const afterUserDeletion = versionTwoStore.get();
+assert.ok(!afterUserDeletion.contents.some((item) => item.id === "c25"),
+  "Version 3 must preserve an intentional content deletion on later visits");
+assert.ok(!afterUserDeletion.exercises.some((item) => item.id === "e22"),
+  "Version 3 must preserve an intentional exercise deletion on later visits");
 
 const cascadeInput = JSON.parse(JSON.stringify(seed));
 const cascadeTarget = cascadeInput.contents[0];
@@ -384,6 +475,10 @@ learningEngine.Store.setSession({
 });
 const runtimeDatabase = learningEngine.Store.get();
 for (const exercise of seed.exercises) {
+  assert.ok(learningEngine.Answer.submit(exercise.id, String(exercise.options.length)).error,
+    "An out-of-range numeric string must be rejected: " + exercise.id);
+  assert.ok(learningEngine.Answer.submit(exercise.id, "not-an-index").error,
+    "A non-numeric string must be rejected: " + exercise.id);
   const wrongIndex = exercise.answer === 0 ? 1 : 0;
   const wrongAttempt = learningEngine.Answer.submit(exercise.id, wrongIndex);
   assert.equal(wrongAttempt.ok, false, "A wrong answer must not be marked correct: " + exercise.id);
@@ -391,7 +486,7 @@ for (const exercise of seed.exercises) {
     "An incorrect answer must not count as completed: " + exercise.id);
   assert.equal(learningEngine.Progress.get()[exercise.id].attempts, 1,
     "The first answer attempt must be counted: " + exercise.id);
-  const correctAttempt = learningEngine.Answer.submit(exercise.id, exercise.answer);
+  const correctAttempt = learningEngine.Answer.submit(exercise.id, String(exercise.answer));
   assert.equal(correctAttempt.ok, true, "The configured correct answer must be accepted: " + exercise.id);
   assert.equal(learningEngine.Progress.get()[exercise.id].done, true,
     "A correct answer should complete the exercise: " + exercise.id);
@@ -487,6 +582,12 @@ const precacheMatch = serviceWorkerSource.match(/const STATIC_ASSETS = \[([\s\S]
 assert.ok(precacheMatch, "The service worker must define an explicit static-asset allowlist");
 const precachePaths = Array.from(precacheMatch[1].matchAll(/"([^"]+)"/g), (match) => match[1]);
 assert.ok(precachePaths.includes("/pages/offline.html"), "The offline fallback must be pre-cached");
+assert.ok(serviceWorkerSource.includes('const CACHE_NAME = "ponte-do-saber-shell-v2";'),
+  "The changed cache policy must activate a new cache and retire the old shell");
+assert.ok(serviceWorkerSource.includes("const STATIC_ASSET_PATHS = new Set(STATIC_ASSETS.map"),
+  "The service worker must derive a strict path allowlist from the static app shell");
+assert.ok(serviceWorkerSource.includes("if (!isStaticAsset && !isNavigation) return;"),
+  "Non-static same-origin requests must not be cached by the service worker");
 assert.ok(precachePaths.includes("/js/learning-insights.js"), "The study logic must be available offline");
 for (const target of precachePaths) {
   const diskPath = target === "/" ? path.join(root, "index.html") : path.join(root, target.replace(/^\//, ""));
@@ -501,6 +602,12 @@ for (const file of htmlFiles) {
 assert.ok(fs.readFileSync(path.join(root, "scripts", "serve-static.mjs"), "utf8")
   .includes('".webmanifest", "application/manifest+json; charset=utf-8"'),
   "The local/CI server must serve the manifest with an appropriate MIME type");
+
+const disciplineMarkup = fs.readFileSync(path.join(root, "pages", "disciplinas.html"), "utf8");
+assert.ok(disciplineMarkup.includes('onclick="closeModal()"'),
+  "Closing a lesson modal must use the shared focus-restoring modal handler");
+assert.ok(!disciplineMarkup.includes("document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())"),
+  "Closing a lesson must not remove the entire modal stack directly");
 
 const dashboardMarkup = fs.readFileSync(path.join(root, "pages", "aluno.html"), "utf8");
 assert.ok(dashboardMarkup.includes("LearningInsights.recommendation(db)"),
@@ -536,5 +643,5 @@ console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, all exercise retry paths, trimester catalog, safe material links, learning recommendations, XP and badges.");
+console.log("Behavior checks passed: schema v1/v2 migrations, preservation of intentional deletions, dependent-record deletion, demo sign-up, profile isolation, blocked-storage fallback, 60 reviewed answer keys and answer retries, balanced trimester catalog, safe links, recommendations, XP and badges.");
 console.log("Local references, demo data, trimester coverage, exercise/content relationships, answer-option integrity, official links, PWA manifest/cache assets, storage migration and material URLs are valid.");
