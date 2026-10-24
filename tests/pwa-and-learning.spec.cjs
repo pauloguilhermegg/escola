@@ -67,6 +67,11 @@ test.describe("Painel adaptativo e mobile", () => {
       await expect(page.locator("#fb-" + recommended.id)).toContainText("Resposta correta");
       await expectNoHorizontalOverflow(page, viewport.width);
 
+      const mobileMenu = page.locator(".mobile-nav-toggle");
+      if (await mobileMenu.isVisible()) {
+        await mobileMenu.click();
+        await expect(mobileMenu).toHaveAttribute("aria-expanded", "true");
+      }
       await page.getByRole("link", { name: "Início", exact: true }).click();
       await expect(page.getByText("Pontos de estudo")).toBeVisible();
       await expect(page.locator(".stat-card").filter({ hasText: "Pontos de estudo" })).toContainText("10 XP");
