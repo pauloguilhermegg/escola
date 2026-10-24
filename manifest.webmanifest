@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Ponte do Saber",
+  "short_name": "Ponte do Saber",
+  "description": "Plataforma demonstrativa de apoio à aprendizagem, com atividades por disciplina e trimestre.",
+  "lang": "pt-BR",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7fbff",
+  "theme_color": "#123a63",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/assets/icons/ponte-do-saber.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
