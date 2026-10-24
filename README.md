@@ -350,3 +350,11 @@ npm run test:responsive
 ```
 
 A suíte testa viewports de 320, 360, 375, 390, 412, 430, 768, 900, 1024 e 1366 pixels e usa um servidor estático local de teste. Isso é **emulação automatizada de navegador**, não certificação em aparelhos físicos nem cobertura de todos os fabricantes, navegadores ou densidades de tela. Antes da apresentação, recomenda-se uma conferência manual adicional em pelo menos um Android e um iPhone, quando disponíveis.
+
+## Lógica de atividades e trimestres
+
+O catálogo de demonstração inclui conteúdos e questões para os três trimestres nas dez disciplinas cadastradas. Essa distribuição serve para demonstrar a navegação e os fluxos da plataforma; **não é uma matriz curricular oficial nem uma validação das aulas efetivamente ministradas**. A escola e cada professor devem conferir os temas, a sequência didática, o nível de dificuldade, as respostas e as explicações antes de qualquer uso pedagógico real.
+
+A regra de organização é centralizada em `js/exercises.js`: quando uma questão está vinculada a um conteúdo, ela herda o trimestre desse conteúdo; quando não há vínculo, o trimestre deve ser selecionado explicitamente. Os filtros por trimestre devem afetar a contagem de conteúdos, questões, materiais relacionados e progresso exibido. O processo de qualidade verifica chaves únicas, vínculos disciplina/conteúdo, alternativas distintas, índice da resposta correta, explicação, cobertura de cada trimestre e tentativas de resposta correta/incorreta.
+
+A suíte Playwright emula três larguras adicionais para os principais fluxos acadêmicos (320, 390 e 768 pixels), verificando filtro por trimestre, navegação do conteúdo até uma atividade, envio de resposta e criação de questão pelo professor. Ela complementa, e não substitui, os testes gerais de responsividade.

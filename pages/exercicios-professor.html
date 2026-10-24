@@ -14,6 +14,7 @@
     <script src="../js/storage.js"></script>
     <script src="../js/dashboard.js"></script>
     <script src="../js/auth.js"></script>
+    <script src="../js/exercises.js"></script>
     <script src="../js/professor.js"></script>
     <script>
       const user = Auth.requireRole("professor");
@@ -28,6 +29,7 @@
         .map(
           (e) => `<div class="list-row">
   <span class="chip">${esc(subj(db, e.subjectId).name)}</span>
+  <span class="chip">${esc(ExerciseCatalog.termOf(e, db) || "Trimestre não definido")}</span>
   <div class="row-main">
     <strong>${esc(e.question)}</strong>
     <small>Alternativa correta: <b>${["A", "B", "C", "D"][e.answer]}</b> — ${esc(e.options[e.answer])}</small>
@@ -37,7 +39,7 @@
 </div>`
         )
         .join("");
-      const content = `<div class="page-title"><div><h1>Exercícios</h1><p>Questões disponíveis para os alunos praticarem.</p></div><button class="btn btn-primary" onclick="newExerciseFlow(db)">+ Novo exercício</button></div>
+      const content = `<div class="page-title"><div><h1>Exercícios</h1><p>Questões organizadas por disciplina e trimestre. O trimestre de um exercício vinculado acompanha o conteúdo relacionado.</p></div><button class="btn btn-primary" onclick="newExerciseFlow(db)">+ Novo exercício</button></div>
 <div class="panel">
   ${db.exercises.length ? `<div class="announcement-list">${rows}</div>` : `<div class="empty">Nenhum exercício cadastrado ainda.</div>`}
 </div>`;

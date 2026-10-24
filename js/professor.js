@@ -52,11 +52,11 @@ const ProfessorUI = {
     ).join("");
   },
 
-  contentOptions(db) {
+  contentOptions(db, subjectId) {
     return '<option value="">Não vincular a um conteúdo específico</option>' +
-      (db.contents || []).map((item) =>
+      (db.contents || []).filter((item) => !subjectId || item.subjectId === subjectId).map((item) =>
         '<option value="' + esc(item.id) + '">' + esc(item.title) + " — " +
-        esc(subj(db, item.subjectId).name) + "</option>"
+        esc(subj(db, item.subjectId).name) + " • " + esc(item.term || "Trimestre não definido") + "</option>"
       ).join("");
   },
 
@@ -80,7 +80,8 @@ const ProfessorUI = {
   exerciseForm(db) {
     return '<form id="exerciseForm" class="auth-form" aria-label="Formulário de criação de exercício" novalidate>' +
       '<div class="field"><label for="esub">Disciplina</label><select id="esub" name="subjectId" required>' + this.subjectOptions(db) + '</select></div>' +
-      '<div class="field"><label for="econtent">Conteúdo relacionado (opcional)</label><select id="econtent" name="contentId">' + this.contentOptions(db) + '</select></div>' +
+      '<div class="field"><label for="econtent">Conteúdo relacionado (opcional)</label><select id="econtent" name="contentId">' + this.contentOptions(db, db.subjects && db.subjects[0] && db.subjects[0].id) + '</select><small class="small-muted">Só aparecem conteúdos da disciplina selecionada.</small></div>' +
+      '<div class="field"><label for="eterm">Trimestre da atividade</label><select id="eterm" name="term" required><option value="1º trimestre">1º trimestre</option><option value="2º trimestre">2º trimestre</option><option value="3º trimestre">3º trimestre</option></select><small class="small-muted" id="eTermHelp" aria-live="polite">Ao vincular um conteúdo, o trimestre será definido pelo conteúdo.</small></div>' +
       '<div class="field"><label for="eq">Pergunta</label><textarea id="eq" name="question" rows="3" required minlength="10" maxlength="500" placeholder="Escreva uma pergunta clara e objetiva."></textarea></div>' +
       '<div class="field"><label for="eo0">Alternativa A</label><input id="eo0" name="optionA" required maxlength="180"></div>' +
       '<div class="field"><label for="eo1">Alternativa B</label><input id="eo1" name="optionB" required maxlength="180"></div>' +
@@ -188,15 +189,45 @@ function newExerciseFlow(db) {
   const form = document.getElementById("exerciseForm");
   if (!form) return;
 
+  const subjectField = form.querySelector("#esub");
+  const contentField = form.querySelector("#econtent");
+  const termField = form.querySelector("#eterm");
+  const termHelp = form.querySelector("#eTermHelp");
+
+  const syncContentAndTerm = () => {
+    const previousContentId = fieldValue(form, "econtent");
+    const subjectId = fieldValue(form, "esub");
+    contentField.innerHTML = ProfessorUI.contentOptions(db, subjectId);
+    if (Array.from(contentField.options).some((option) => option.value === previousContentId)) {
+      contentField.value = previousContentId;
+    }
+    const linkedContent = db.contents.find((item) => item.id === contentField.value && item.subjectId === subjectId);
+    if (linkedContent && ["1º trimestre", "2º trimestre", "3º trimestre"].includes(linkedContent.term)) {
+      termField.value = linkedContent.term;
+      termField.disabled = true;
+      termHelp.textContent = "Trimestre definido pelo conteúdo vinculado: " + linkedContent.term + ".";
+    } else {
+      termField.disabled = false;
+      termHelp.textContent = "Sem conteúdo vinculado, selecione o trimestre ao qual esta atividade pertence.";
+    }
+  };
+
+  subjectField.addEventListener("change", syncContentAndTerm);
+  contentField.addEventListener("change", syncContentAndTerm);
+  syncContentAndTerm();
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const question = fieldValue(form, "eq");
     const explanation = fieldValue(form, "eexp");
     const subjectId = fieldValue(form, "esub");
     const contentId = fieldValue(form, "econtent");
+    const selectedTerm = fieldValue(form, "eterm");
     const options = ["eo0", "eo1", "eo2", "eo3"].map((id) => fieldValue(form, id));
     const answer = Number(fieldValue(form, "eans"));
-    const distinctOptions = new Set(options.map((option) => option.toLocaleLowerCase("pt-BR")));
+    const distinctOptions = new Set(options.map((option) => option.normalize("NFKC").toLocaleLowerCase("pt-BR")));
+    const linkedContent = contentId ? db.contents.find((item) => item.id === contentId) : null;
+    const allowedTerms = new Set(["1º trimestre", "2º trimestre", "3º trimestre"]);
 
     if (question.length < 10 || explanation.length < 10 || options.some((option) => !option)) {
       showFormError(form, "exerciseFormError", "Escreva uma pergunta, quatro alternativas e uma explicação com pelo menos 10 caracteres.");
@@ -210,8 +241,17 @@ function newExerciseFlow(db) {
       showFormError(form, "exerciseFormError", "Selecione uma disciplina e uma resposta correta válidas.");
       return;
     }
-    if (contentId && !db.contents.some((item) => item.id === contentId && item.subjectId === subjectId)) {
+    if (!allowedTerms.has(selectedTerm)) {
+      showFormError(form, "exerciseFormError", "Selecione um dos três trimestres.");
+      return;
+    }
+    if (contentId && (!linkedContent || linkedContent.subjectId !== subjectId)) {
       showFormError(form, "exerciseFormError", "O conteúdo relacionado deve pertencer à disciplina selecionada.");
+      return;
+    }
+    if (linkedContent && (!allowedTerms.has(linkedContent.term) || selectedTerm !== linkedContent.term)) {
+      showFormError(form, "exerciseFormError", "O trimestre precisa corresponder ao conteúdo vinculado. Selecione novamente o conteúdo.");
+      syncContentAndTerm();
       return;
     }
 
@@ -222,6 +262,7 @@ function newExerciseFlow(db) {
       id: createDemoRecordId("exercise", nextDb.exercises),
       subjectId,
       contentId: contentId || null,
+      term: linkedContent ? linkedContent.term : selectedTerm,
       question,
       options,
       answer,

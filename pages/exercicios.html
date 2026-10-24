@@ -26,6 +26,7 @@
       const params = new URLSearchParams(window.location.search);
       const requestedExerciseId = params.get("exercise");
       const requestedSubjectId = params.get("subject");
+      const requestedTerm = params.get("term");
       const requestedExercise = requestedExerciseId
         ? db.exercises.find((e) => e.id === requestedExerciseId)
         : null;
@@ -38,8 +39,12 @@
         : requestedSubjectId && db.subjects.some((s) => s.id === requestedSubjectId)
           ? requestedSubjectId
           : "Todos";
+      let currentTerm = requestedExercise
+        ? (ExerciseCatalog.termOf(requestedExercise, db) || "Todos")
+        : ExerciseCatalog.terms.includes(requestedTerm) ? requestedTerm : "Todos";
 
       const subjects = ["Todos", ...db.subjects.map((s) => s.id)];
+      const termFilters = ["Todos", ...ExerciseCatalog.terms];
       function progressOverview() {
         const p = Progress.get();
         const total = db.exercises.length;
@@ -57,10 +62,7 @@
 </section>`;
       }
       function render() {
-        let exercises = db.exercises;
-        if (currentSubject !== "Todos") {
-          exercises = exercises.filter((e) => e.subjectId === currentSubject);
-        }
+        let exercises = ExerciseCatalog.forTerm(db, currentTerm, currentSubject);
 
         // Se a navegação veio de um exercício específico, coloca esse
         // exercício em primeiro lugar e mantém os demais da mesma disciplina
@@ -72,24 +74,29 @@
           ];
         }
         const selector = `<div class="toolbar">
-    <select class="field" style="max-width:260px" onchange="currentSubject=this.value;render()" aria-label="Filtrar por disciplina">
+    <select class="field" id="subjectFilter" style="max-width:260px" onchange="currentSubject=this.value;render()" aria-label="Filtrar por disciplina">
       ${subjects.map((sid) => `<option value="${sid}" ${sid === currentSubject ? "selected" : ""}>${sid === "Todos" ? "Todas as disciplinas" : esc(subj(db, sid).name)}</option>`).join("")}
     </select>
-  </div>`;
+    <select class="field" id="termFilter" style="max-width:260px" onchange="currentTerm=this.value;render()" aria-label="Filtrar por trimestre">
+      ${termFilters.map((term) => `<option value="${term}" ${term === currentTerm ? "selected" : ""}>${term === "Todos" ? "Todos os trimestres" : term}</option>`).join("")}
+    </select>
+  </div>
+  <p class="small-muted" style="margin-top:8px">Atividades demonstrativas: confirme o planejamento e a sequência dos conteúdos com o professor da disciplina.</p>`;
         const list = exercises
           .map((e, i) => {
             const p = Progress.get()[e.id] || {};
-            const qnum = db.exercises.findIndex((x) => x.id === e.id) + 1;
+            const qnum = i + 1;
             return `<div class="question${requestedExerciseId === e.id ? " exercise-focused-inline" : ""}" id="q-${e.id}" style="${requestedExerciseId === e.id ? "outline:3px solid rgba(37,99,235,.18);box-shadow:0 12px 30px rgba(30,74,113,.12);border-radius:16px;scroll-margin-top:90px;" : ""}">
     <div class="tag-row" style="margin-bottom:10px">
       <span class="chip">${esc(subj(db, e.subjectId).name)}</span>
+      <span class="chip">${esc(ExerciseCatalog.termOf(e, db) || "Trimestre não definido")}</span>
       ${p.attempted ? `<span class="chip ${p.done ? "" : "orange"}">${p.done ? "Correto ✓" : "Tentado — tente novamente"}</span>` : ""}
     </div>
     <h3>${qnum}. ${esc(e.question)}</h3>
     <div class="options" role="radiogroup" aria-label="Alternativas da pergunta ${qnum}">
       ${e.options.map((o, j) => `<label class="option" ${p.done ? 'style="opacity:.75;pointer-events:none"' : ""}><input type="radio" name="q${e.id}" value="${j}" ${p.done ? "disabled" : ""}> <span>${String.fromCharCode(65 + j)}. ${esc(o)}</span></label>`).join("")}
     </div>
-    <div id="fb-${e.id}"></div>
+    <div id="fb-${e.id}" tabindex="-1" role="status" aria-live="polite">${p.attempted ? `<div class="${p.done ? "feedback-ok" : "feedback-err"}" style="margin-top:14px"><strong>${p.done ? "Resposta correta" : "Vamos revisar"}</strong><div style="margin-top:6px">${esc(e.explanation || "Revise o conteúdo relacionado e tente novamente.")}</div></div>` : ""}</div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
       ${!p.done ? `<button class="btn btn-primary" onclick="answerQuestion('${e.id}')">Responder</button>` : `<span class="chip" style="align-self:center">Concluído ✓</span>`}
     </div>
@@ -101,7 +108,7 @@
         const done = Progress.total();
         const pct = Progress.pct(totalQNum);
         const content = `<div class="page-title">
-    <div><h1>Exercícios</h1><p>Pratique e aprenda com o feedback instantâneo.</p></div>
+    <div><h1>Exercícios</h1><p>Pratique por disciplina e trimestre; o feedback permanece disponível após responder.</p></div>
     <span class="chip" aria-label="${done} de ${totalQNum} exercícios concluídos">${done}/${totalQNum} concluídos</span>
   </div>
   ${progressOverview()}
@@ -132,14 +139,12 @@
           toast(result.error);
           return;
         }
-        const ok = result.ok;
-        const e = db.exercises.find((x) => x.id === id);
-        const box = document.getElementById("fb-" + id);
-        const klass = ok ? "feedback-ok" : "feedback-err";
-        const title = ok ? "Resposta correta 🎉" : "Vamos revisar ✏️";
-        box.innerHTML = `<div class="${klass}" style="margin-top:14px"><strong>${title}</strong><div style="margin-top:6px">${esc(result.explanation || e.explanation)}</div></div>`;
         if (result.persistenceWarning) toast("O progresso fica temporário porque o navegador bloqueou o armazenamento.");
-        setTimeout(render, 1800);
+        // Re-render immediately so progress and feedback reflect the saved result.
+        // The explanation remains visible instead of disappearing after a timeout.
+        render();
+        const updatedFeedback = document.getElementById("fb-" + id);
+        if (updatedFeedback) updatedFeedback.focus({ preventScroll: true });
       }
       render();
     </script>

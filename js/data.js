@@ -1,4 +1,5 @@
 const SEED_DATA = {
+  schemaVersion: 2,
   users: [
     {
       id: "u1",
@@ -345,6 +346,106 @@ const SEED_DATA = {
       light: true,
       author: "Prof. Mariana Souza",
     },
+    {
+      id: "c15",
+      subjectId: "mat",
+      term: "3º trimestre",
+      title: "Progressões aritméticas",
+      description: "Identifique a razão de uma PA e calcule termos de uma sequência.",
+      body: "Uma progressão aritmética (PA) é uma sequência em que a diferença entre termos consecutivos é constante. Essa diferença é chamada razão (r). O termo geral é aₙ = a₁ + (n − 1)r. Exemplo: 2, 5, 8, 11... tem razão 3; o sexto termo é a₆ = 2 + (6 − 1)·3 = 17. Antes de aplicar a fórmula, identifique o primeiro termo, a razão e a posição desejada.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c16",
+      subjectId: "por",
+      term: "3º trimestre",
+      title: "Humanismo e Classicismo português",
+      description: "Compreenda a transição da literatura medieval para novas formas de pensamento e expressão.",
+      body: "O Humanismo português é geralmente estudado como um período de transição entre valores medievais e novas formas de pensamento, com maior atenção à experiência humana e à vida social. O Classicismo, influenciado pela cultura greco-romana e pelo Renascimento, valorizou modelos clássicos, equilíbrio e regularidade formal. A sequência e a periodização exatas devem ser confirmadas com o material didático da turma.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c17",
+      subjectId: "bio",
+      term: "3º trimestre",
+      title: "Ecologia: cadeias alimentares",
+      description: "Diferencie produtores, consumidores e decompositores nos ecossistemas.",
+      body: "Uma cadeia alimentar representa uma sequência de transferência de matéria e energia entre organismos. Produtores, como plantas e algas, produzem matéria orgânica usando uma fonte de energia. Consumidores alimentam-se de outros seres vivos. Decompositores, como muitos fungos e bactérias, transformam matéria orgânica e devolvem nutrientes ao ambiente. A energia disponível diminui a cada transferência entre níveis tróficos.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c18",
+      subjectId: "his",
+      term: "3º trimestre",
+      title: "Crise do feudalismo e formação das monarquias nacionais",
+      description: "Relacione transformações econômicas, urbanas e políticas na transição para a Idade Moderna.",
+      body: "A partir da Baixa Idade Média, o crescimento do comércio e das cidades, as crises do sistema feudal e as disputas políticas contribuíram para mudanças nas relações de poder. Em diferentes regiões da Europa, monarcas ampliaram a autoridade real e construíram estruturas administrativas mais centralizadas. Esses processos foram graduais e variaram conforme cada reino, contribuindo para a formação das monarquias nacionais.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c19",
+      subjectId: "soc",
+      term: "3º trimestre",
+      title: "Cultura e socialização",
+      description: "Entenda como aprendemos normas, valores e práticas de convivência.",
+      body: "Cultura inclui conhecimentos, valores, costumes, símbolos e práticas aprendidos e compartilhados por grupos sociais. Socialização é o processo pelo qual as pessoas aprendem e interpretam normas e formas de convivência. Família, escola, grupos de amigos, comunidades e meios de comunicação podem participar desse processo. Cultura não é fixa nem idêntica para todos: ela é aprendida, compartilhada e transformada ao longo do tempo.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c20",
+      subjectId: "fis",
+      term: "3º trimestre",
+      title: "Calor, temperatura e equilíbrio térmico",
+      description: "Distinga a medida da temperatura da transferência de energia térmica.",
+      body: "Temperatura está relacionada ao estado térmico de um corpo e à agitação de suas partículas. Calor é a energia transferida entre sistemas devido a uma diferença de temperatura. Em condições comuns, a transferência espontânea ocorre do corpo de maior temperatura para o de menor temperatura, até que atinjam equilíbrio térmico. Calor e temperatura, portanto, não são sinônimos.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c21",
+      subjectId: "qui",
+      term: "3º trimestre",
+      title: "Reações químicas e conservação da massa",
+      description: "Interprete transformações químicas e o balanceamento de equações.",
+      body: "Uma reação química transforma substâncias em outras. Em um sistema fechado, a massa total se conserva: os átomos não desaparecem nem são criados pela reação química comum, apenas se reorganizam. Por isso, uma equação química deve apresentar a mesma quantidade de átomos de cada elemento nos reagentes e nos produtos. Balancear significa ajustar os coeficientes das fórmulas, sem alterar os índices das substâncias.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c22",
+      subjectId: "geo",
+      term: "3º trimestre",
+      title: "Globalização e redes",
+      description: "Analise a integração entre territórios por redes de transporte, informação e comércio.",
+      body: "Globalização é o aprofundamento das conexões entre lugares por meio de fluxos de mercadorias, pessoas, capitais, informações e cultura. Redes de transporte e comunicação tornam algumas interações mais rápidas, mas os benefícios e os custos não se distribuem igualmente. Distâncias, infraestrutura, renda, decisões políticas e acesso à tecnologia influenciam quem consegue participar desses fluxos.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c23",
+      subjectId: "fil",
+      term: "3º trimestre",
+      title: "Conhecimento científico e senso comum",
+      description: "Compare modos de conhecer e avaliar afirmações sobre o mundo.",
+      body: "O senso comum reúne conhecimentos do cotidiano, transmitidos pela experiência e pela convivência. O conhecimento científico procura investigar perguntas com métodos explícitos, evidências, crítica e possibilidade de revisão. Isso não significa que toda experiência cotidiana seja falsa nem que a ciência seja infalível: as conclusões científicas são avaliadas publicamente e podem ser corrigidas diante de novas evidências.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    },
+    {
+      id: "c24",
+      subjectId: "eng",
+      term: "3º trimestre",
+      title: "Comparatives and superlatives",
+      description: "Compare pessoas, objetos e lugares em inglês.",
+      body: "Comparatives são usados para comparar dois elementos: em muitos adjetivos curtos, acrescentamos -er e usamos than (taller than); em adjetivos mais longos, usamos more (more interesting than). Superlatives destacam um elemento em um grupo: the tallest ou the most interesting. Algumas formas são irregulares, como good → better → the best. A escolha depende do adjetivo e do sentido da frase.",
+      light: true,
+      author: "Prof. Mariana Souza"
+    }
   ],
   materials: [
     { id: "m1", contentId: "c1", type: "Referência externa", title: "Estudo de função afim", url: "https://pt.khanacademy.org/mission/math" },
@@ -376,6 +477,7 @@ const SEED_DATA = {
       id: "e1",
       subjectId: "mat",
       contentId: "c1",
+      term: "2º trimestre",
       question: "Na função f(x)=2x+3, qual é o valor de f(2)?",
       options: ["5", "7", "8", "9"],
       answer: 1,
@@ -385,6 +487,7 @@ const SEED_DATA = {
       id: "e2",
       subjectId: "mat",
       contentId: "c2",
+      term: "2º trimestre",
       question: "Se a>0 em uma função quadrática, a parábola:",
       options: ["abre para baixo", "é sempre uma reta", "abre para cima", "não possui gráfico"],
       answer: 2,
@@ -394,6 +497,7 @@ const SEED_DATA = {
       id: "e2a",
       subjectId: "mat",
       contentId: "c3",
+      term: "1º trimestre",
       question: "O número √2 pertence ao conjunto dos:",
       options: ["Naturais", "Inteiros", "Racionais", "Irracionais"],
       answer: 3,
@@ -404,6 +508,7 @@ const SEED_DATA = {
       id: "e2b",
       subjectId: "mat",
       contentId: "c3a",
+      term: "1º trimestre",
       question: "O resultado de 2+3·4 é:",
       options: ["20", "14", "24", "18"],
       answer: 1,
@@ -413,6 +518,7 @@ const SEED_DATA = {
       id: "e3",
       subjectId: "por",
       contentId: "c4",
+      term: "2º trimestre",
       question: "Um gênero textual é melhor entendido como:",
       options: [
         "qualquer palavra isolada",
@@ -428,6 +534,7 @@ const SEED_DATA = {
       id: "e3a",
       subjectId: "por",
       contentId: "c5",
+      term: "1º trimestre",
       question: "O Trovadorismo português é conhecido especialmente por:",
       options: [
         "romances realistas",
@@ -443,6 +550,7 @@ const SEED_DATA = {
       id: "e3b",
       subjectId: "por",
       contentId: "c5a",
+      term: "1º trimestre",
       question: "Um panfleto de propaganda política tem como função predominante a:",
       options: ["função fática", "função emotiva", "função conativa", "função metalinguística"],
       answer: 2,
@@ -453,6 +561,7 @@ const SEED_DATA = {
       id: "e4",
       subjectId: "bio",
       contentId: "c6",
+      term: "2º trimestre",
       question: "Na fotossíntese, a planta utiliza principalmente:",
       options: [
         "luz, água e gás carbônico",
@@ -468,6 +577,7 @@ const SEED_DATA = {
       id: "e4a",
       subjectId: "bio",
       contentId: "c7",
+      term: "2º trimestre",
       question: "A organela responsável pela fotossíntese na célula vegetal é o:",
       options: ["mitocôndria", "cloroplasto", "núcleo", "ribossomo"],
       answer: 1,
@@ -477,6 +587,7 @@ const SEED_DATA = {
       id: "e4b",
       subjectId: "bio",
       contentId: "c7a",
+      term: "1º trimestre",
       question: "Uma característica da célula procariótica é:",
       options: [
         "núcleo definido",
@@ -491,6 +602,7 @@ const SEED_DATA = {
       id: "e5",
       subjectId: "his",
       contentId: "c8",
+      term: "2º trimestre",
       question: "Uma característica do feudalismo europeu foi:",
       options: [
         "industrialização acelerada",
@@ -506,6 +618,7 @@ const SEED_DATA = {
       id: "e5a",
       subjectId: "his",
       contentId: "c8a",
+      term: "2º trimestre",
       question: "Qual evento do século XIV reduziu drasticamente a população europeia?",
       options: ["Guerra do Golfo", "Peste Negra", "Revolução Industrial", "Descobrimentos"],
       answer: 1,
@@ -515,6 +628,7 @@ const SEED_DATA = {
       id: "e5b",
       subjectId: "his",
       contentId: "c8b",
+      term: "1º trimestre",
       question:
         "A Idade Média costuma ser dividida entre Alta e Baixa Idade Média. Seu marco inicial é:",
       options: [
@@ -531,6 +645,7 @@ const SEED_DATA = {
       id: "e6",
       subjectId: "soc",
       contentId: "c9",
+      term: "2º trimestre",
       question: "A desigualdade social pode envolver diferenças no acesso a:",
       options: ["somente esportes", "somente lazer", "renda e oportunidades", "apenas transporte"],
       answer: 2,
@@ -541,6 +656,7 @@ const SEED_DATA = {
       id: "e6a",
       subjectId: "soc",
       contentId: "c9a",
+      term: "2º trimestre",
       question: "Para Karl Marx, a divisão fundamental da sociedade capitalista é entre:",
       options: [
         "brancos e negros",
@@ -556,6 +672,7 @@ const SEED_DATA = {
       id: "e6b",
       subjectId: "soc",
       contentId: "c9b",
+      term: "1º trimestre",
       question: "A Sociologia surge como ciência no século XIX, associada a transformações como:",
       options: [
         "Revolução Industrial e Revolução Francesa",
@@ -571,6 +688,7 @@ const SEED_DATA = {
       id: "e7",
       subjectId: "fis",
       contentId: "c10",
+      term: "2º trimestre",
       question:
         "Na relação F=m·a, se a massa aumenta e a aceleração é mantida, a força necessária:",
       options: ["diminui", "aumenta", "fica sempre zero", "desaparece"],
@@ -582,6 +700,7 @@ const SEED_DATA = {
       id: "e7a",
       subjectId: "fis",
       contentId: "c10a",
+      term: "2º trimestre",
       question: "A energia associada ao movimento de um corpo é chamada:",
       options: ["energia potencial", "energia elétrica", "energia cinética", "energia nuclear"],
       answer: 2,
@@ -591,6 +710,7 @@ const SEED_DATA = {
       id: "e7b",
       subjectId: "fis",
       contentId: "c10b",
+      term: "1º trimestre",
       question: "Qual é a unidade padrão de massa no Sistema Internacional (SI)?",
       options: ["quilograma (kg)", "libra (lb)", "tonelada (t)", "grama (g)"],
       answer: 0,
@@ -601,6 +721,7 @@ const SEED_DATA = {
       id: "e8",
       subjectId: "qui",
       contentId: "c11",
+      term: "2º trimestre",
       question: "Os elementos da família dos gases nobres têm como característica principal:",
       options: [
         "são metais de transição",
@@ -616,6 +737,7 @@ const SEED_DATA = {
       id: "e8a",
       subjectId: "qui",
       contentId: "c11a",
+      term: "2º trimestre",
       question: "A ligação química caracterizada pelo compartilhamento de elétrons entre átomos é:",
       options: ["iônica", "covalente", "metálica", "nuclear"],
       answer: 1,
@@ -626,6 +748,7 @@ const SEED_DATA = {
       id: "e8b",
       subjectId: "qui",
       contentId: "c11b",
+      term: "1º trimestre",
       question: "O número atômico (Z) de um elemento corresponde a:",
       options: [
         "número de nêutrons",
@@ -641,6 +764,7 @@ const SEED_DATA = {
       id: "e9",
       subjectId: "geo",
       contentId: "c12",
+      term: "2º trimestre",
       question: "O movimento de população do campo para as cidades é chamado de:",
       options: ["emigração internacional", "êxodo rural", "urbanização verde", "retorno rural"],
       answer: 1,
@@ -651,6 +775,7 @@ const SEED_DATA = {
       id: "e9a",
       subjectId: "geo",
       contentId: "c12a",
+      term: "2º trimestre",
       question: "A diferença entre tempo e clima é:",
       options: [
         "tempo = curto prazo; clima = longa duração",
@@ -666,6 +791,7 @@ const SEED_DATA = {
       id: "e9b",
       subjectId: "geo",
       contentId: "c12b",
+      term: "1º trimestre",
       question: "Latitude e longitude são respectivamente medidas:",
       options: [
         "em relação ao Equador e ao Meridiano de Greenwich",
@@ -680,6 +806,7 @@ const SEED_DATA = {
       id: "e10",
       subjectId: "fil",
       contentId: "c13",
+      term: "2º trimestre",
       question: "Para Kant, a base da ética está em:",
       options: [
         "buscar o prazer",
@@ -695,6 +822,7 @@ const SEED_DATA = {
       id: "e10a",
       subjectId: "fil",
       contentId: "c13a",
+      term: "2º trimestre",
       question: 'A "Alegoria da Caverna" faz parte da obra de qual filósofo?',
       options: ["Aristóteles", "Sócrates", "Platão", "Kant"],
       answer: 2,
@@ -704,6 +832,7 @@ const SEED_DATA = {
       id: "e10b",
       subjectId: "fil",
       contentId: "c13b",
+      term: "1º trimestre",
       question: 'Em grego, a palavra "filosofia" significa literalmente:',
       options: [
         "amor à sabedoria",
@@ -719,6 +848,7 @@ const SEED_DATA = {
       id: "e11",
       subjectId: "eng",
       contentId: "c14",
+      term: "2º trimestre",
       question: 'Complete com a forma correta: "She ___ to school every day."',
       options: ["go", "goes", "going", "went"],
       answer: 1,
@@ -729,6 +859,7 @@ const SEED_DATA = {
       id: "e11a",
       subjectId: "eng",
       contentId: "c14a",
+      term: "2º trimestre",
       question: 'Qual é o passado simples correto de "go"?',
       options: ["goed", "went", "gone", "goned"],
       answer: 1,
@@ -738,12 +869,163 @@ const SEED_DATA = {
       id: "e11b",
       subjectId: "eng",
       contentId: "c14b",
+      term: "1º trimestre",
       question: 'Complete: "You ___ eat more vegetables. It is good for you." (Conselho)',
       options: ["must", "should", "can", "may"],
       answer: 1,
       explanation:
         "Should = deveria (dá um conselho). Must = obrigação. Can = habilidade/permissão.",
     },
+    {
+      id: "e12",
+      subjectId: "mat",
+      contentId: "c15",
+      term: "3º trimestre",
+      question: "Na PA 2, 5, 8, 11, ... qual é o sexto termo?",
+      options: [
+        "14",
+        "17",
+        "20",
+        "23"
+      ],
+      answer: 1,
+      explanation: "A razão é 3. O sexto termo é a₆ = 2 + (6 − 1)·3 = 2 + 15 = 17."
+    },
+    {
+      id: "e13",
+      subjectId: "por",
+      contentId: "c16",
+      term: "3º trimestre",
+      question: "O Humanismo português é geralmente estudado como um período de:",
+      options: [
+        "Transição entre valores medievais e novas formas de pensamento",
+        "Industrialização brasileira do século XX",
+        "Formação do Romantismo no século XIX",
+        "Desaparecimento de toda produção literária"
+      ],
+      answer: 0,
+      explanation: "O Humanismo português costuma ser apresentado como uma fase de transição entre a cultura medieval e o contexto do Renascimento, embora a periodização seja ensinada conforme a abordagem didática."
+    },
+    {
+      id: "e14",
+      subjectId: "bio",
+      contentId: "c17",
+      term: "3º trimestre",
+      question: "Em uma cadeia alimentar, qual grupo produz matéria orgânica a partir de uma fonte de energia?",
+      options: [
+        "Consumidores secundários",
+        "Predadores de topo",
+        "Produtores",
+        "Decompositores apenas"
+      ],
+      answer: 2,
+      explanation: "Produtores, como plantas e algas, formam matéria orgânica usando uma fonte de energia; essa matéria sustenta outros níveis tróficos."
+    },
+    {
+      id: "e15",
+      subjectId: "his",
+      contentId: "c18",
+      term: "3º trimestre",
+      question: "Qual transformação contribuiu para a crise do feudalismo e a formação das monarquias nacionais?",
+      options: [
+        "O desaparecimento das cidades e do comércio",
+        "O fortalecimento exclusivo dos poderes feudais locais",
+        "O crescimento comercial e urbano e a centralização gradual do poder real",
+        "A criação imediata da democracia moderna"
+      ],
+      answer: 2,
+      explanation: "O crescimento das cidades e do comércio, as crises feudais e a centralização gradual do poder real contribuíram para transformações políticas na Europa medieval tardia. O processo variou entre regiões."
+    },
+    {
+      id: "e16",
+      subjectId: "soc",
+      contentId: "c19",
+      term: "3º trimestre",
+      question: "Qual situação é um exemplo de socialização?",
+      options: [
+        "Aprender regras de convivência na escola",
+        "Nascer com uma cor dos olhos",
+        "A rotação da Terra",
+        "Uma mudança na temperatura"
+      ],
+      answer: 0,
+      explanation: "Na escola, a convivência permite aprender e interpretar regras, valores e práticas sociais; esse processo faz parte da socialização."
+    },
+    {
+      id: "e17",
+      subjectId: "fis",
+      contentId: "c20",
+      term: "3º trimestre",
+      question: "Quando dois corpos trocam energia térmica por estarem a temperaturas diferentes, a energia transferida é chamada de:",
+      options: [
+        "Massa",
+        "Calor",
+        "Volume",
+        "Densidade"
+      ],
+      answer: 1,
+      explanation: "Calor é a energia transferida devido à diferença de temperatura. Temperatura e calor são conceitos relacionados, mas não equivalentes."
+    },
+    {
+      id: "e18",
+      subjectId: "qui",
+      contentId: "c21",
+      term: "3º trimestre",
+      question: "Ao balancear uma equação química comum, o que deve ser conservado em ambos os lados?",
+      options: [
+        "A quantidade de átomos de cada elemento",
+        "A cor de todas as substâncias",
+        "O número de moléculas obrigatoriamente igual",
+        "A temperatura sempre constante"
+      ],
+      answer: 0,
+      explanation: "O balanceamento conserva a quantidade de átomos de cada elemento. Ajustam-se coeficientes, não os índices das fórmulas químicas."
+    },
+    {
+      id: "e19",
+      subjectId: "geo",
+      contentId: "c22",
+      term: "3º trimestre",
+      question: "Qual alternativa descreve melhor a globalização?",
+      options: [
+        "O isolamento completo entre países",
+        "A integração por fluxos de mercadorias, pessoas, capitais e informações",
+        "O fim de todas as desigualdades",
+        "Um fenômeno restrito às áreas rurais"
+      ],
+      answer: 1,
+      explanation: "Globalização amplia conexões entre territórios por diferentes fluxos, mas seus benefícios e efeitos continuam distribuídos de forma desigual."
+    },
+    {
+      id: "e20",
+      subjectId: "fil",
+      contentId: "c23",
+      term: "3º trimestre",
+      question: "Qual característica é central no conhecimento científico?",
+      options: [
+        "Não poder ser questionado",
+        "Depender apenas de tradição",
+        "Ser investigado com métodos, evidências e crítica",
+        "Ser sempre definitivo"
+      ],
+      answer: 2,
+      explanation: "O conhecimento científico usa métodos explícitos, evidências e crítica; suas conclusões podem ser revistas diante de novas evidências."
+    },
+    {
+      id: "e21",
+      subjectId: "eng",
+      contentId: "c24",
+      term: "3º trimestre",
+      question: "Complete corretamente: \"My brother is ___ than me.\" (alto)",
+      options: [
+        "tallest",
+        "taller",
+        "more tall",
+        "the taller"
+      ],
+      answer: 1,
+      explanation: "Para comparar dois elementos usando o adjetivo curto tall, usa-se taller than: My brother is taller than me."
+    }
   ],
   announcements: [
     {

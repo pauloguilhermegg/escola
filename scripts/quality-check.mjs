@@ -117,19 +117,60 @@ for (const collection of collections) {
 }
 
 const subjectIds = new Set(seed.subjects.map((item) => item.id));
-const contentIds = new Set(seed.contents.map((item) => item.id));
+const contentById = new Map(seed.contents.map((item) => [item.id, item]));
+const contentIds = new Set(contentById.keys());
+const academicTerms = ["1º trimestre", "2º trimestre", "3º trimestre"];
+
 for (const item of seed.contents) {
   assert.ok(subjectIds.has(item.subjectId), "Unknown subject on content " + item.id);
+  assert.ok(academicTerms.includes(item.term), "Content " + item.id + " must belong to one of the three trimesters");
+  assert.ok(typeof item.title === "string" && item.title.trim(), "Content " + item.id + " needs a title");
+  assert.ok(typeof item.description === "string" && item.description.trim(), "Content " + item.id + " needs a description");
+  assert.ok(typeof item.body === "string" && item.body.trim().length >= 20, "Content " + item.id + " needs learning material");
 }
 for (const item of seed.exercises) {
   assert.ok(subjectIds.has(item.subjectId), "Unknown subject on exercise " + item.id);
+  assert.ok(academicTerms.includes(item.term), "Exercise " + item.id + " must declare its trimester");
   if (item.contentId) {
+    const linkedContent = contentById.get(item.contentId);
     assert.ok(contentIds.has(item.contentId), "Unknown linked content on exercise " + item.id);
+    assert.equal(linkedContent.subjectId, item.subjectId,
+      "Exercise " + item.id + " must link to content from the same subject");
+    assert.equal(item.term, linkedContent.term,
+      "Exercise " + item.id + " must use the trimester of its linked content");
   }
+  assert.ok(typeof item.question === "string" && item.question.trim().length >= 10,
+    "Exercise " + item.id + " needs a clear question");
   assert.ok(Array.isArray(item.options) && item.options.length >= 2,
     "Exercise " + item.id + " must include answer options");
+  assert.ok(item.options.every((option) => typeof option === "string" && option.trim()),
+    "Exercise " + item.id + " must not contain empty options");
+  const normalizedOptions = item.options.map((option) =>
+    option.normalize("NFKC").trim().toLocaleLowerCase("pt-BR")
+  );
+  assert.equal(new Set(normalizedOptions).size, item.options.length,
+    "Exercise " + item.id + " must use distinct answer options");
   assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < item.options.length,
     "Exercise " + item.id + " has an invalid answer index");
+  assert.ok(typeof item.explanation === "string" && item.explanation.trim().length >= 10,
+    "Exercise " + item.id + " needs an explanatory feedback message");
+}
+
+// Every subject must have at least one lesson and one activity in every trimester.
+// This is demo coverage, not a claim that it matches the school's official syllabus.
+for (const subject of seed.subjects) {
+  for (const term of academicTerms) {
+    const contents = seed.contents.filter((item) => item.subjectId === subject.id && item.term === term);
+    const exercises = seed.exercises.filter((item) => {
+      if (item.subjectId !== subject.id) return false;
+      const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
+      return (linkedContent ? linkedContent.term : item.term) === term;
+    });
+    assert.ok(contents.length > 0,
+      subject.name + " needs at least one content item in " + term);
+    assert.ok(exercises.length > 0,
+      subject.name + " needs at least one exercise in " + term);
+  }
 }
 const approvedMaterialHosts = new Set([
   "pt.khanacademy.org",
@@ -191,18 +232,48 @@ function makeMemoryStorage(initialEntries = []) {
 
 const storageSource = fs.readFileSync(path.join(root, "js", "storage.js"), "utf8");
 const legacySeed = JSON.parse(JSON.stringify(seed));
+legacySeed.schemaVersion = 1;
+legacySeed.contents = legacySeed.contents.filter((item) => !/^c(1[5-9]|2[0-4])$/.test(item.id));
+legacySeed.exercises = legacySeed.exercises.filter((item) => !/^e(1[2-9]|20|21)$/.test(item.id));
+legacySeed.exercises.forEach((exercise) => { delete exercise.term; });
 legacySeed.opportunities.forEach((opportunity) => { delete opportunity.links; });
-const simulatedStorage = makeMemoryStorage([["ponteDoSaberDB", JSON.stringify(legacySeed)]]);
+const simulatedStorage = makeMemoryStorage([
+  ["ponteDoSaberDB", JSON.stringify(legacySeed)],
+  ["ponteSession", JSON.stringify({
+    id: "legacy-student", name: "Legacy Student", email: "legacy@example.test", role: "aluno"
+  })],
+  ["ponteProgress:v2:legacy-student", JSON.stringify({
+    existingExercise: { done: true, correct: true, attempted: true, attempts: 1 }
+  })]
+]);
 const storeContext = { window: { localStorage: simulatedStorage } };
 const simulatedStore = vm.runInNewContext(
   dataSource + "\n" + storageSource + "\n;Store",
   storeContext,
   { filename: "storage-behavior-check", timeout: 1000 }
 );
-const migratedOpportunities = simulatedStore.get().opportunities;
+const migratedDatabase = simulatedStore.get();
+const migratedOpportunities = migratedDatabase.opportunities;
 assert.ok(migratedOpportunities.every((opportunity) =>
   Array.isArray(opportunity.links) && opportunity.links.length > 0),
   "Older browser databases must receive the reviewed links for bundled opportunities");
+assert.equal(migratedDatabase.schemaVersion, 2,
+  "An existing browser database must upgrade to schema version 2");
+assert.equal(JSON.parse(simulatedStorage.getItem("ponteDoSaberDB")).schemaVersion, 2,
+  "The schema migration must be persisted for the next visit");
+assert.equal(simulatedStore.readUserData("ponteProgress", {}).existingExercise.done, true,
+  "Schema migration must preserve existing learner progress in localStorage");
+assert.equal(migratedDatabase.contents.filter((item) => item.term === "3º trimestre").length, 10,
+  "Existing browser databases must receive all ten third-trimester demo lessons");
+assert.equal(migratedDatabase.exercises.filter((item) => item.term === "3º trimestre").length, 10,
+  "Existing browser databases must receive all ten third-trimester demo activities");
+for (const exercise of migratedDatabase.exercises) {
+  const linkedContent = exercise.contentId && migratedDatabase.contents.find((item) => item.id === exercise.contentId);
+  if (linkedContent) {
+    assert.equal(exercise.term, linkedContent.term,
+      "Migrated activity trimester must agree with its linked content: " + exercise.id);
+  }
+}
 
 const cascadeInput = JSON.parse(JSON.stringify(seed));
 const cascadeTarget = cascadeInput.contents[0];
@@ -298,7 +369,7 @@ assert.ok(duplicateDemoUser && duplicateDemoUser.error,
 const exerciseSource = fs.readFileSync(path.join(root, "js", "exercises.js"), "utf8");
 const learningContext = { window: { localStorage: makeMemoryStorage() } };
 const learningEngine = vm.runInNewContext(
-  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n;({ Store, Progress, Answer })",
+  dataSource + "\n" + storageSource + "\n" + exerciseSource + "\n;({ Store, Progress, Answer, ExerciseCatalog })",
   learningContext,
   { filename: "learning-behavior-check", timeout: 1000 }
 );
@@ -309,19 +380,37 @@ learningEngine.Store.setSession({
   name: "Retry Student",
   email: "retry@example.test"
 });
-const wrongIndex = sampleExercise.answer === 0 ? 1 : 0;
-const wrongAttempt = learningEngine.Answer.submit(sampleExercise.id, wrongIndex, sampleExercise.answer);
-assert.equal(wrongAttempt.ok, false, "A wrong answer must not be marked correct");
-assert.equal(learningEngine.Progress.get()[sampleExercise.id].done, false,
-  "An incorrect answer must not count as completed");
-assert.equal(learningEngine.Progress.get()[sampleExercise.id].attempts, 1,
-  "The first answer attempt must be counted");
-const correctAttempt = learningEngine.Answer.submit(sampleExercise.id, sampleExercise.answer);
-assert.equal(correctAttempt.ok, true, "A correct retry must be accepted");
-assert.equal(learningEngine.Progress.get()[sampleExercise.id].done, true,
-  "A correct answer should complete the exercise");
-assert.equal(learningEngine.Progress.get()[sampleExercise.id].attempts, 2,
-  "The retry must increment the attempt count");
+const runtimeDatabase = learningEngine.Store.get();
+for (const exercise of seed.exercises) {
+  const wrongIndex = exercise.answer === 0 ? 1 : 0;
+  const wrongAttempt = learningEngine.Answer.submit(exercise.id, wrongIndex);
+  assert.equal(wrongAttempt.ok, false, "A wrong answer must not be marked correct: " + exercise.id);
+  assert.equal(learningEngine.Progress.get()[exercise.id].done, false,
+    "An incorrect answer must not count as completed: " + exercise.id);
+  assert.equal(learningEngine.Progress.get()[exercise.id].attempts, 1,
+    "The first answer attempt must be counted: " + exercise.id);
+  const correctAttempt = learningEngine.Answer.submit(exercise.id, exercise.answer);
+  assert.equal(correctAttempt.ok, true, "The configured correct answer must be accepted: " + exercise.id);
+  assert.equal(learningEngine.Progress.get()[exercise.id].done, true,
+    "A correct answer should complete the exercise: " + exercise.id);
+  assert.equal(learningEngine.Progress.get()[exercise.id].attempts, 2,
+    "The retry must increment the attempt count: " + exercise.id);
+}
+assert.ok(learningEngine.Answer.submit(sampleExercise.id, null).error,
+  "A missing answer must not be silently converted to option zero");
+for (const term of academicTerms) {
+  const allTermExercises = learningEngine.ExerciseCatalog.forTerm(runtimeDatabase, term, "Todos");
+  assert.equal(allTermExercises.length, seed.exercises.filter((item) => {
+    const linked = item.contentId ? contentById.get(item.contentId) : null;
+    return (linked ? linked.term : item.term) === term;
+  }).length, "The runtime exercise catalog must filter consistently for " + term);
+}
+assert.equal(learningEngine.ExerciseCatalog.forTerm(runtimeDatabase, "3º trimestre", "Todos").length, seed.subjects.length,
+  "The third trimester must have one starter activity per subject");
+const mismatchedTerm = { ...sampleExercise, term: "3º trimestre" };
+assert.equal(learningEngine.ExerciseCatalog.termOf(mismatchedTerm, runtimeDatabase),
+  contentById.get(sampleExercise.contentId).term,
+  "A linked content item's trimester must override stale exercise metadata");
 learningEngine.Store.setSession({
   id: "other-student",
   role: "aluno",
@@ -385,5 +474,5 @@ console.log("Quality checks passed.");
 console.log("JavaScript files checked: " + jsFiles.length);
 console.log("HTML pages checked: " + htmlFiles.length);
 console.log("Seed records checked: " + collections.reduce((count, key) => count + seed[key].length, 0));
-console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, exercise retries and safe material links.");
-console.log("Local references, demo data, official source links, storage migration, dependent-record deletion, per-profile isolation and material URLs are valid.");
+console.log("Behavior checks passed: storage migration, dependent-record deletion, fictitious-only sign-up, profile isolation, blocked-storage fallback, all exercise retry paths, trimester catalog and safe material links.");
+console.log("Local references, demo data, trimester coverage, exercise/content relationships, answer-option integrity, official source links, storage migration and material URLs are valid.");
