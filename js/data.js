@@ -359,9 +359,9 @@ const SEED_DATA = {
       id: "c16",
       subjectId: "por",
       term: "3º trimestre",
-      title: "Modernismo brasileiro",
-      description: "Reconheça a ruptura estética associada à Semana de Arte Moderna.",
-      body: "O Modernismo brasileiro ganhou visibilidade com a Semana de Arte Moderna, realizada em São Paulo em fevereiro de 1922. O movimento questionou modelos artísticos tradicionais, valorizou a experimentação e buscou formas de expressão ligadas à realidade brasileira. A primeira fase modernista é frequentemente associada à ruptura e à linguagem mais livre; as fases seguintes ampliaram temas sociais, regionais e intimistas.",
+      title: "Humanismo e Classicismo português",
+      description: "Compreenda a transição da literatura medieval para novas formas de pensamento e expressão.",
+      body: "O Humanismo português é geralmente estudado como um período de transição entre valores medievais e novas formas de pensamento, com maior atenção à experiência humana e à vida social. O Classicismo, influenciado pela cultura greco-romana e pelo Renascimento, valorizou modelos clássicos, equilíbrio e regularidade formal. A sequência e a periodização exatas devem ser confirmadas com o material didático da turma.",
       light: true,
       author: "Prof. Mariana Souza"
     },
@@ -379,9 +379,9 @@ const SEED_DATA = {
       id: "c18",
       subjectId: "his",
       term: "3º trimestre",
-      title: "Independência do Brasil",
-      description: "Estude o processo político de 1822 e o início do Primeiro Reinado.",
-      body: "A Independência do Brasil foi proclamada em 7 de setembro de 1822, no contexto de conflitos políticos entre grupos no Brasil e as Cortes portuguesas. Dom Pedro tornou-se imperador como Pedro I. A separação não transformou imediatamente toda a estrutura social: a escravidão continuou, e a participação política permaneceu restrita. Por isso, é importante distinguir independência política de mudanças sociais mais amplas.",
+      title: "Crise do feudalismo e formação das monarquias nacionais",
+      description: "Relacione transformações econômicas, urbanas e políticas na transição para a Idade Moderna.",
+      body: "A partir da Baixa Idade Média, o crescimento do comércio e das cidades, as crises do sistema feudal e as disputas políticas contribuíram para mudanças nas relações de poder. Em diferentes regiões da Europa, monarcas ampliaram a autoridade real e construíram estruturas administrativas mais centralizadas. Esses processos foram graduais e variaram conforme cada reino, contribuindo para a formação das monarquias nacionais.",
       light: true,
       author: "Prof. Mariana Souza"
     },
@@ -895,15 +895,15 @@ const SEED_DATA = {
       subjectId: "por",
       contentId: "c16",
       term: "3º trimestre",
-      question: "Qual acontecimento é associado ao início simbólico do Modernismo brasileiro em 1922?",
+      question: "O Humanismo português é geralmente estudado como um período de:",
       options: [
-        "Semana de Arte Moderna",
-        "Proclamação da República",
-        "Chegada da corte portuguesa",
-        "Abolição da escravidão"
+        "Transição entre valores medievais e novas formas de pensamento",
+        "Industrialização brasileira do século XX",
+        "Formação do Romantismo no século XIX",
+        "Desaparecimento de toda produção literária"
       ],
       answer: 0,
-      explanation: "A Semana de Arte Moderna, realizada em São Paulo em fevereiro de 1922, tornou-se um marco da renovação artística modernista no Brasil."
+      explanation: "O Humanismo português costuma ser apresentado como uma fase de transição entre a cultura medieval e o contexto do Renascimento, embora a periodização seja ensinada conforme a abordagem didática."
     },
     {
       id: "e14",
@@ -925,15 +925,15 @@ const SEED_DATA = {
       subjectId: "his",
       contentId: "c18",
       term: "3º trimestre",
-      question: "Em que ano foi proclamada a Independência do Brasil?",
+      question: "Qual transformação contribuiu para a crise do feudalismo e a formação das monarquias nacionais?",
       options: [
-        "1500",
-        "1789",
-        "1822",
-        "1889"
+        "O desaparecimento das cidades e do comércio",
+        "O fortalecimento exclusivo dos poderes feudais locais",
+        "O crescimento comercial e urbano e a centralização gradual do poder real",
+        "A criação imediata da democracia moderna"
       ],
       answer: 2,
-      explanation: "A Independência foi proclamada em 7 de setembro de 1822. A independência política não encerrou, por si só, todas as desigualdades sociais."
+      explanation: "O crescimento das cidades e do comércio, as crises feudais e a centralização gradual do poder real contribuíram para transformações políticas na Europa medieval tardia. O processo variou entre regiões."
     },
     {
       id: "e16",
