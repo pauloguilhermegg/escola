@@ -59,7 +59,7 @@ const Store = {
     const storedVersion = value && Number.isInteger(Number(value.schemaVersion))
       ? Number(value.schemaVersion)
       : 0;
-    const currentVersion = Number(seed.schemaVersion) || 2;
+    const currentVersion = Number(seed.schemaVersion) || 3;
     const source = this._isDatabase(value) ? value : {};
     const result = Object.assign({}, seed, source);
     ["users", "subjects", "contents", "materials", "exercises", "announcements", "opportunities", "lightMaterials"]
@@ -111,6 +111,46 @@ const Store = {
           : item;
       });
     }
+
+    // Version 3 balances the demonstration curriculum at two lessons and
+    // activities per subject in each trimester. Add these seed records once,
+    // without restoring them after a learner intentionally deletes them.
+    if (storedVersion < 3) {
+      const migratedContentIds = new Set([
+        "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33",
+        "c34", "c35", "c36", "c37", "c38", "c39", "c40", "c41", "c42", "c43"
+      ]);
+      const migratedExerciseIds = new Set([
+        "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30",
+        "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40"
+      ]);
+      const existingContentIds = new Set(result.contents.map((item) => item && item.id));
+      seed.contents.forEach((item) => {
+        if (migratedContentIds.has(item.id) && !existingContentIds.has(item.id)) {
+          result.contents.push(this.clone(item));
+        }
+      });
+
+      const existingExerciseIds = new Set(result.exercises.map((item) => item && item.id));
+      seed.exercises.forEach((item) => {
+        if (migratedExerciseIds.has(item.id) && !existingExerciseIds.has(item.id)) {
+          result.exercises.push(this.clone(item));
+        }
+      });
+
+      // Keep the linked lesson as the source of truth for every activity's term.
+      const contentById = new Map(result.contents.map((item) => [item && item.id, item]));
+      const allowedTerms = new Set(["1º trimestre", "2º trimestre", "3º trimestre"]);
+      result.exercises = result.exercises.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
+        if (!linkedContent || !allowedTerms.has(linkedContent.term) || item.term === linkedContent.term) {
+          return item;
+        }
+        return Object.assign({}, item, { term: linkedContent.term });
+      });
+    }
+
     result.schemaVersion = currentVersion;
 
     // Refresh bundled metadata for built-in opportunities while preserving custom entries.
