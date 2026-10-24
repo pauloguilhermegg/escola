@@ -56,12 +56,62 @@ const Store = {
 
   _normaliseDatabase(value) {
     const seed = this._seed();
+    const storedVersion = Number.isInteger(Number(value && value.schemaVersion))
+      ? Number(value.schemaVersion)
+      : 0;
+    const currentVersion = Number(seed.schemaVersion) || 2;
     const source = this._isDatabase(value) ? value : {};
     const result = Object.assign({}, seed, source);
     ["users", "subjects", "contents", "materials", "exercises", "announcements", "opportunities", "lightMaterials"]
       .forEach((key) => {
         if (!Array.isArray(result[key])) result[key] = Array.isArray(seed[key]) ? seed[key] : [];
       });
+
+    // Version 2 adds the missing third-trimester starter lessons and exercises.
+    // Migrate only once so intentional deletions made after migration remain deleted.
+    if (storedVersion < 2) {
+      const migratedContentIds = new Set([
+        "c15", "c16", "c17", "c18", "c19",
+        "c20", "c21", "c22", "c23", "c24"
+      ]);
+      const migratedExerciseIds = new Set([
+        "e12", "e13", "e14", "e15", "e16",
+        "e17", "e18", "e19", "e20", "e21"
+      ]);
+      const existingContentIds = new Set(result.contents.map((item) => item && item.id));
+      seed.contents.forEach((item) => {
+        if (migratedContentIds.has(item.id) && !existingContentIds.has(item.id)) {
+          result.contents.push(this.clone(item));
+        }
+      });
+
+      const existingExerciseIds = new Set(result.exercises.map((item) => item && item.id));
+      seed.exercises.forEach((item) => {
+        if (migratedExerciseIds.has(item.id) && !existingExerciseIds.has(item.id)) {
+          result.exercises.push(this.clone(item));
+        }
+      });
+
+      // The linked content is authoritative for the trimester, including for older
+      // locally stored exercises that predate the explicit term field.
+      const contentById = new Map(result.contents.map((item) => [item && item.id, item]));
+      const bundledExercises = new Map(seed.exercises.map((item) => [item.id, item]));
+      const allowedTerms = new Set(["1º trimestre", "2º trimestre", "3º trimestre"]);
+      result.exercises = result.exercises.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const linkedContent = item.contentId ? contentById.get(item.contentId) : null;
+        const bundled = bundledExercises.get(item.id);
+        const resolvedTerm = linkedContent && allowedTerms.has(linkedContent.term)
+          ? linkedContent.term
+          : bundled && allowedTerms.has(bundled.term)
+            ? bundled.term
+            : allowedTerms.has(item.term) ? item.term : null;
+        return resolvedTerm && item.term !== resolvedTerm
+          ? Object.assign({}, item, { term: resolvedTerm })
+          : item;
+      });
+    }
+    result.schemaVersion = currentVersion;
 
     // Refresh bundled metadata for built-in opportunities while preserving custom entries.
     // Existing browsers may already have an older seed persisted in localStorage.
@@ -98,6 +148,11 @@ const Store = {
       const parsed = JSON.parse(raw);
       if (!this._isDatabase(parsed)) {
         this._write(this.key, JSON.stringify(this._seed()));
+        return;
+      }
+      const normalised = this._normaliseDatabase(parsed);
+      if (Number(parsed.schemaVersion || 0) < normalised.schemaVersion) {
+        this._write(this.key, JSON.stringify(normalised));
       }
     } catch (error) {
       this._write(this.key, JSON.stringify(this._seed()));
@@ -112,7 +167,12 @@ const Store = {
       return seed;
     }
     try {
-      return this._normaliseDatabase(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      const normalised = this._normaliseDatabase(parsed);
+      if (Number(parsed && parsed.schemaVersion || 0) < normalised.schemaVersion) {
+        this._write(this.key, JSON.stringify(normalised));
+      }
+      return normalised;
     } catch (error) {
       const seed = this._seed();
       this._write(this.key, JSON.stringify(seed));
