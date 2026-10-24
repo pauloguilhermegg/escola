@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/assets/icons/ponte-do-saber.svg",
   "/assets/images/escola-logo.png",
+  "/escola-logo.png",
   "/css/style.css",
   "/css/components.css",
   "/css/responsive.css",
