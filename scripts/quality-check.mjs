@@ -237,7 +237,15 @@ legacySeed.contents = legacySeed.contents.filter((item) => !/^c(1[5-9]|2[0-4])$/
 legacySeed.exercises = legacySeed.exercises.filter((item) => !/^e(1[2-9]|20|21)$/.test(item.id));
 legacySeed.exercises.forEach((exercise) => { delete exercise.term; });
 legacySeed.opportunities.forEach((opportunity) => { delete opportunity.links; });
-const simulatedStorage = makeMemoryStorage([["ponteDoSaberDB", JSON.stringify(legacySeed)]]);
+const simulatedStorage = makeMemoryStorage([
+  ["ponteDoSaberDB", JSON.stringify(legacySeed)],
+  ["ponteSession", JSON.stringify({
+    id: "legacy-student", name: "Legacy Student", email: "legacy@example.test", role: "aluno"
+  })],
+  ["ponteProgress:v2:legacy-student", JSON.stringify({
+    existingExercise: { done: true, correct: true, attempted: true, attempts: 1 }
+  })]
+]);
 const storeContext = { window: { localStorage: simulatedStorage } };
 const simulatedStore = vm.runInNewContext(
   dataSource + "\n" + storageSource + "\n;Store",
@@ -253,6 +261,8 @@ assert.equal(migratedDatabase.schemaVersion, 2,
   "An existing browser database must upgrade to schema version 2");
 assert.equal(JSON.parse(simulatedStorage.getItem("ponteDoSaberDB")).schemaVersion, 2,
   "The schema migration must be persisted for the next visit");
+assert.equal(simulatedStore.readUserData("ponteProgress", {}).existingExercise.done, true,
+  "Schema migration must preserve existing learner progress in localStorage");
 assert.equal(migratedDatabase.contents.filter((item) => item.term === "3º trimestre").length, 10,
   "Existing browser databases must receive all ten third-trimester demo lessons");
 assert.equal(migratedDatabase.exercises.filter((item) => item.term === "3º trimestre").length, 10,
