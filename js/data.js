@@ -445,8 +445,7 @@ const SEED_DATA = {
       body: "Comparatives são usados para comparar dois elementos: em muitos adjetivos curtos, acrescentamos -er e usamos than (taller than); em adjetivos mais longos, usamos more (more interesting than). Superlatives destacam um elemento em um grupo: the tallest ou the most interesting. Algumas formas são irregulares, como good → better → the best. A escolha depende do adjetivo e do sentido da frase.",
       light: true,
       author: "Prof. Mariana Souza"
-    }
-
+    },
     {
       id: "c25",
       subjectId: "bio",
@@ -1216,8 +1215,7 @@ const SEED_DATA = {
       ],
       answer: 1,
       explanation: "Para comparar dois elementos usando o adjetivo curto tall, usa-se taller than: My brother is taller than me."
-    }
-
+    },
     {
       id: "e22",
       subjectId: "bio",
