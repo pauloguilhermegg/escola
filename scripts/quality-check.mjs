@@ -232,6 +232,10 @@ function makeMemoryStorage(initialEntries = []) {
 
 const storageSource = fs.readFileSync(path.join(root, "js", "storage.js"), "utf8");
 const legacySeed = JSON.parse(JSON.stringify(seed));
+legacySeed.schemaVersion = 1;
+legacySeed.contents = legacySeed.contents.filter((item) => !/^c(1[5-9]|2[0-4])$/.test(item.id));
+legacySeed.exercises = legacySeed.exercises.filter((item) => !/^e(1[2-9]|20|21)$/.test(item.id));
+legacySeed.exercises.forEach((exercise) => { delete exercise.term; });
 legacySeed.opportunities.forEach((opportunity) => { delete opportunity.links; });
 const simulatedStorage = makeMemoryStorage([["ponteDoSaberDB", JSON.stringify(legacySeed)]]);
 const storeContext = { window: { localStorage: simulatedStorage } };
@@ -240,10 +244,26 @@ const simulatedStore = vm.runInNewContext(
   storeContext,
   { filename: "storage-behavior-check", timeout: 1000 }
 );
-const migratedOpportunities = simulatedStore.get().opportunities;
+const migratedDatabase = simulatedStore.get();
+const migratedOpportunities = migratedDatabase.opportunities;
 assert.ok(migratedOpportunities.every((opportunity) =>
   Array.isArray(opportunity.links) && opportunity.links.length > 0),
   "Older browser databases must receive the reviewed links for bundled opportunities");
+assert.equal(migratedDatabase.schemaVersion, 2,
+  "An existing browser database must upgrade to schema version 2");
+assert.equal(JSON.parse(simulatedStorage.getItem("ponteDoSaberDB")).schemaVersion, 2,
+  "The schema migration must be persisted for the next visit");
+assert.equal(migratedDatabase.contents.filter((item) => item.term === "3º trimestre").length, 10,
+  "Existing browser databases must receive all ten third-trimester demo lessons");
+assert.equal(migratedDatabase.exercises.filter((item) => item.term === "3º trimestre").length, 10,
+  "Existing browser databases must receive all ten third-trimester demo activities");
+for (const exercise of migratedDatabase.exercises) {
+  const linkedContent = exercise.contentId && migratedDatabase.contents.find((item) => item.id === exercise.contentId);
+  if (linkedContent) {
+    assert.equal(exercise.term, linkedContent.term,
+      "Migrated activity trimester must agree with its linked content: " + exercise.id);
+  }
+}
 
 const cascadeInput = JSON.parse(JSON.stringify(seed));
 const cascadeTarget = cascadeInput.contents[0];
