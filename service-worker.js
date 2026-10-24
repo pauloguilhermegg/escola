@@ -1,4 +1,4 @@
-const CACHE_NAME = "ponte-do-saber-shell-v1";
+const CACHE_NAME = "ponte-do-saber-shell-v2";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -37,6 +37,9 @@ const STATIC_ASSETS = [
   "/pages/usuarios.html",
   "/pages/conteudos-admin.html"
 ];
+const STATIC_ASSET_PATHS = new Set(STATIC_ASSETS.map((asset) =>
+  new URL(asset, self.location.origin).pathname
+));
 
 function normalisedCacheKey(url) {
   const parsed = new URL(url, self.location.origin);
@@ -72,19 +75,27 @@ self.addEventListener("fetch", (event) => {
   if (requestUrl.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
+    const path = requestUrl.pathname === "/" ? "/index.html" : requestUrl.pathname;
+    const isStaticAsset = STATIC_ASSET_PATHS.has(path);
+    const isNavigation = request.mode === "navigate";
+
+    // Only known app-shell files are cached. Do not persist arbitrary pages or
+    // future API responses just because they share this origin.
+    if (!isStaticAsset && !isNavigation) return;
+
     const cache = await caches.open(CACHE_NAME);
     const key = normalisedCacheKey(request.url);
-    const cached = await cache.match(key);
+    const cached = isStaticAsset ? await cache.match(key) : null;
     if (cached) return cached;
 
     try {
       const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
+      if (isStaticAsset && response && response.ok && response.type === "basic") {
         await cache.put(key, response.clone());
       }
       return response;
     } catch (error) {
-      if (request.mode === "navigate") {
+      if (isNavigation) {
         const fallback = await cache.match(new URL("/pages/offline.html", self.location.origin).href);
         if (fallback) return fallback;
       }
