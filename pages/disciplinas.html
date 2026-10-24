@@ -118,7 +118,7 @@
         const c = db.contents.find((x) => x.id === id);
         modal(
           c.title,
-          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())">Fechar</button><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}&amp;term=${encodeURIComponent(c.term || "")}">Praticar →</a></div>`
+          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="closeModal()">Fechar</button><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}&amp;term=${encodeURIComponent(c.term || "")}">Praticar →</a></div>`
         );
       }
       render();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ponte-do-saber-shell-v1";
+const CACHE_NAME = "ponte-do-saber-shell-v2";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -37,6 +37,9 @@ const STATIC_ASSETS = [
   "/pages/usuarios.html",
   "/pages/conteudos-admin.html"
 ];
+const STATIC_ASSET_PATHS = new Set(STATIC_ASSETS.map((asset) =>
+  new URL(asset, self.location.origin).pathname
+));
 
 function normalisedCacheKey(url) {
   const parsed = new URL(url, self.location.origin);
@@ -71,20 +74,28 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
+  const path = requestUrl.pathname === "/" ? "/index.html" : requestUrl.pathname;
+  const isStaticAsset = STATIC_ASSET_PATHS.has(path);
+  const isNavigation = request.mode === "navigate";
+
+  // Bypass interception for other same-origin requests. Passing undefined to
+  // respondWith would itself fail, so this guard must run before respondWith.
+  if (!isStaticAsset && !isNavigation) return;
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const key = normalisedCacheKey(request.url);
-    const cached = await cache.match(key);
+    const cached = isStaticAsset ? await cache.match(key) : null;
     if (cached) return cached;
 
     try {
       const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
+      if (isStaticAsset && response && response.ok && response.type === "basic") {
         await cache.put(key, response.clone());
       }
       return response;
     } catch (error) {
-      if (request.mode === "navigate") {
+      if (isNavigation) {
         const fallback = await cache.match(new URL("/pages/offline.html", self.location.origin).href);
         if (fallback) return fallback;
       }

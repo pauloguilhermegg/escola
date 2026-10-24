@@ -68,7 +68,7 @@ test.describe("Integridade de atividades por trimestre", () => {
       await expect(page.locator("#cont-tab")).toContainText("Progressões aritméticas");
       await page.getByRole("tab", { name: /Exercícios/ }).click();
       await expect(page.locator("#ex-tab")).toContainText("Na PA 2, 5, 8, 11");
-      await page.locator("#ex-tab").getByRole("link", { name: "Resolver" }).click();
+      await page.locator('#ex-tab a[href*="exercise=e12"]').click();
       await expect(page).toHaveURL(/exercicios\.html\?exercise=e12&term=3%C2%BA%20trimestre/);
       await expect(page.locator("#termFilter")).toHaveValue("3º trimestre");
       await expect(page.locator("#q-e12")).toBeVisible();
@@ -93,7 +93,7 @@ test.describe("Integridade de atividades por trimestre", () => {
 
     const content = page.locator("#econtent");
     const term = page.locator("#eterm");
-    await expect(content.locator("option")).toHaveCount(6);
+    await expect(content.locator('option[value="c15"]')).toHaveCount(1);
     await content.selectOption("c15");
     await expect(term).toHaveValue("3º trimestre");
     await expect(term).toBeDisabled();

@@ -115,7 +115,7 @@ const Answer = {
     const db = Store.get();
     const exercise = db.exercises.find((item) => item.id === exerciseId);
     const validInput = typeof selectedIndex === "number" ||
-      (typeof selectedIndex === "string" && /^\\d+$/.test(selectedIndex));
+      (typeof selectedIndex === "string" && /^\d+$/.test(selectedIndex));
     const selected = validInput ? Number(selectedIndex) : NaN;
 
     if (!exercise || !Array.isArray(exercise.options) ||
