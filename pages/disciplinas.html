@@ -31,9 +31,9 @@
         const cards = db.subjects
           .map((s) => {
             let cs = db.contents.filter((c) => c.subjectId === s.id);
-            let es = db.exercises.filter((e) => e.subjectId === s.id);
             if (currentTerm !== "Todos") cs = cs.filter((c) => c.term === currentTerm);
-            const p = Progress.forSubject(db, s.id);
+            const es = ExerciseCatalog.forTerm(db, currentTerm, s.id);
+            const p = Progress.forSubject(db, s.id, currentTerm);
             return `<article class="feature-card">
       <div class="panel-head" style="margin:0 0 10px 0">
         <span class="feature-icon" aria-hidden="true">${icons[s.id] || "•"}</span>
@@ -51,7 +51,7 @@
     </article>`;
           })
           .join("");
-        const content = `<div class="page-title"><div><h1>Minhas disciplinas</h1><p>Conteúdos organizados por matéria e trimestre.</p></div></div>${selector}<div class="feature-grid">${cards}</div>`;
+        const content = `<div class="page-title"><div><h1>Minhas disciplinas</h1><p>Conteúdos e atividades organizados por matéria e trimestre.</p><small class="small-muted">Materiais demonstrativos: confirme a sequência e a cobertura curricular com cada professor.</small></div></div>${selector}<div class="feature-grid">${cards}</div>`;
         document.body.innerHTML = AlunoUI.layout(user, content, "disciplinas");
       }
       function setTerm(t) {
@@ -61,12 +61,11 @@
       function showSubject(id) {
         const s = db.subjects.find((x) => x.id === id);
         let cs = db.contents.filter((c) => c.subjectId === id);
-        let es = db.exercises.filter((e) => e.subjectId === id);
-        let an = db.announcements.filter((a) => a.subjectId === id);
-        const mats = (db.materials || []).filter((m) => {
-          const c = db.contents.find((c) => c.id === m.contentId);
-          return c && c.subjectId === id;
-        });
+        if (currentTerm !== "Todos") cs = cs.filter((c) => c.term === currentTerm);
+        const es = ExerciseCatalog.forTerm(db, currentTerm, id);
+        const an = db.announcements.filter((a) => a.subjectId === id);
+        const visibleContentIds = new Set(cs.map((c) => c.id));
+        const mats = (db.materials || []).filter((m) => visibleContentIds.has(m.contentId));
         const tabs = `<div class="tabs" role="tablist" aria-label="Seções da disciplina">
     <button class="tab-btn active" role="tab" aria-selected="true" onclick="tab(event,'cont-tab')">Conteúdos (${cs.length})</button>
     <button class="tab-btn" role="tab" aria-selected="false" onclick="tab(event,'mat-tab')">Materiais (${mats.length})</button>
@@ -94,7 +93,7 @@
               return materialCard(material, db, related ? related.title : "");
             }).join("")}</div>`
           : '<div class="empty">Nenhum material complementar associado ainda.</div>'}</div>`;
-        const exerciciosHtml = `<div id="ex-tab" class="tab-panel">${es.length ? `<div class="announcement-list">${es.map((e) => { const progress = Progress.get()[e.id] || {}; return `<div class="list-row"><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${progress.done ? "Concluído corretamente ✓" : progress.attempted ? "Tentativa registrada — você pode tentar novamente" : "Disponível para praticar"}</small></div><a class="btn btn-secondary" href="exercicios.html?exercise=${encodeURIComponent(e.id)}">Resolver</a></div>`; }).join("")}</div>` : '<div class="empty">Nenhum exercício cadastrado ainda.</div>'}</div>`;
+        const exerciciosHtml = `<div id="ex-tab" class="tab-panel">${es.length ? `<div class="announcement-list">${es.map((e) => { const progress = Progress.get()[e.id] || {}; const exerciseTerm = ExerciseCatalog.termOf(e, db); return `<div class="list-row"><div class="row-main"><strong>${esc(e.question.length > 80 ? e.question.slice(0, 80) + "…" : e.question)}</strong><small>${esc(exerciseTerm || "Trimestre não definido")} • ${progress.done ? "Concluído corretamente ✓" : progress.attempted ? "Tentativa registrada — você pode tentar novamente" : "Disponível para praticar"}</small></div><a class="btn btn-secondary" href="exercicios.html?exercise=${encodeURIComponent(e.id)}${exerciseTerm ? "&term=" + encodeURIComponent(exerciseTerm) : ""}">Resolver</a></div>`; }).join("")}</div>` : '<div class="empty">Nenhum exercício neste trimestre.</div>'}</div>`;
         const avisosHtml = `<div id="av-tab" class="tab-panel">${an.length ? `<div class="announcement-list">${an.map((a) => `<div class="list-row"><span class="dot dot-orange" aria-hidden="true"></span><div class="row-main"><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small><div style="color:#627b8d;font-size:12px;margin-top:5px">${esc(a.text)}</div></div></div>`).join("")}</div>` : '<div class="empty">Nenhum aviso para esta disciplina.</div>'}</div>`;
         modal(
           s.name,
@@ -115,7 +114,7 @@
         const c = db.contents.find((x) => x.id === id);
         modal(
           c.title,
-          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())">Fechar</button><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}">Praticar →</a></div>`
+          `<div class="small-muted" style="margin-bottom:10px">${esc(subj(db, c.subjectId).name)} • ${esc(c.term)}</div><article class="detail-content">${esc(c.body)}</article><div class="modal-actions">${AlunoUI.favoriteButton(id)}<button class="btn btn-secondary" onclick="document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove())">Fechar</button><a class="btn btn-primary" href="exercicios.html?subject=${encodeURIComponent(c.subjectId)}&amp;term=${encodeURIComponent(c.term || "")}">Praticar →</a></div>`
         );
       }
       render();
