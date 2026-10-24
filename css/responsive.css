@@ -721,3 +721,111 @@ th {
     animation: none !important;
   }
 }
+
+
+/* PWA connection state and student learning guidance */
+.offline-status {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px clamp(12px, 3vw, 24px);
+  background: #fff7ed;
+  color: #7c2d12;
+  border-bottom: 1px solid #fdba74;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.offline-status[hidden],
+.offline-install-button[hidden] {
+  display: none !important;
+}
+.offline-status-message {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.offline-install-button {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #9a3412;
+  border-radius: 10px;
+  background: #9a3412;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.offline-status :focus-visible,
+.recommendation-actions :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.recommendation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.achievement-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.achievement-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.achievement-card .achievement-icon {
+  font-size: 25px;
+  line-height: 1.2;
+}
+.achievement-card strong,
+.achievement-card span,
+.achievement-card small {
+  overflow-wrap: anywhere;
+}
+.achievement-card > span:not(.achievement-icon) {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.achievement-card small {
+  margin-top: auto;
+  color: var(--muted);
+  font-weight: 700;
+}
+.achievement-card.is-earned {
+  border-color: #86bca7;
+}
+.achievement-card.is-locked {
+  opacity: .82;
+}
+@media (max-width: 620px) {
+  .offline-status {
+    align-items: stretch;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .offline-install-button {
+    width: 100%;
+  }
+  .recommendation-actions {
+    width: 100%;
+  }
+  .recommendation-actions .btn {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card,
+  .offline-status {
+    scroll-behavior: auto;
+    transition: none !important;
+    animation: none !important;
+  }
+}
